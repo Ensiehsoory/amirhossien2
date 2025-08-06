@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تجربه AR پیشرفته | کفش‌های لیمیتد</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/three@0.132.2/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.132.2/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.132.2/examples/js/loaders/GLTFLoader.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.132.2/examples/js/loaders/DRACOLoader.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.132.2/examples/js/controls/DeviceOrientationControls.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.132.2/examples/js/effects/StereoEffect.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/hammerjs@2.0.8/hammer.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@100..900&display=swap');
+
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            background-color: #F8FAFC;
+            scroll-behavior: smooth;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        .gradient-bg {
+            background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+        }
+
+        .text-gradient {
+            background: linear-gradient(90deg, #FF3E4D 0%, #FEC600 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .ar-viewer {
+            width: 100%;
+            height: 100vh;
+            position: relative;
+            overflow: hidden;
+        }
+
+        #ar-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .ar-toolbar {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+            background: rgba(15, 23, 42, 0.9);
+            padding: 10px;
+            border-radius: 50px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            z-index: 100;
+        }
+
+        .ar-button {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .ar-button:hover {
+            transform: translateY(-5px) scale(1.1);
+            background: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .ar-button.active {
+            background: #FF3E4D;
+            box-shadow: 0 0 0 4px rgba(255, 62, 77, 0.3);
+        }
+
+        .ar-instruction {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            z-index: 200;
+            backdrop-filter: blur(5px);
+            transition: opacity 0.5s ease;
+        }
+
+        .ar-instruction-hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .ar-instruction h2 {
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+
+        .ar-instruction p {
+            margin-bottom: 30px;
+            max-width: 500px;
+            line-height: 1.8;
+        }
+
+        .btn-hover-effect {
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            transform-style: preserve-3d;
+        }
+
+        .btn-hover-effect:after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transform: translateX(-100%) skewX(-20deg);
+            transition: transform 0.6s ease;
+        }
+
+        .btn-hover-effect:hover:after {
+            transform: translateX(100%) skewX(-20deg);
+        }
+
+        .btn-hover-effect:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-hover-effect:active {
+            transform: translateY(-1px);
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .mobile-menu {
+            position: fixed;
+            top: 0;
+            right: -100%;
+            width: 80%;
+            max-width: 320px;
+            height: 100%;
+            background: white;
+            z-index: 1000;
+            transition: right 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            box-shadow: -5px 0 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .mobile-menu.active {
+            right: 0;
+        }
+
+        .cart-overlay {
+            position: fixed;
+            top: 0;
+            right: -100%;
+            width: 100%;
+            max-width: 450px;
+            height: 100%;
+            background: white;
+            z-index: 1000;
+            transition: right 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            box-shadow: -5px 0 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .cart-overlay.active {
+            right: 0;
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 4px;
+            background: #e2e8f0;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1000;
+        }
+
+        .progress-bar {
+            height: 4px;
+            background: linear-gradient(90deg, #FF3E4D, #FEC600);
+            width: 0%;
+            transition: width 0.1s;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(#FF3E4D, #FEC600);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(#e23341, #e6b800);
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #4CAF50;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            z-index: 1000;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .notification.show {
+            opacity: 1;
+        }
+
+        .notification i {
+            margin-left: 10px;
+        }
+
+        .footer-wave {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            overflow: hidden;
+            line-height: 0;
+            transform: rotate(180deg);
+        }
+
+        .footer-wave svg {
+            position: relative;
+            display: block;
+            width: calc(100% + 1.3px);
+            height: 100px;
+        }
+
+        .footer-wave .shape-fill {
+            fill: #0F172A;
+        }
+
+        .floating-shoe {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(0px) rotateY(0deg);
+            }
+            50% {
+                transform: translateY(-20px) rotateY(10deg);
+            }
+            100% {
+                transform: translateY(0px) rotateY(0deg);
+            }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(255, 62, 77, 0.7);
+            }
+            70% {
+                box-shadow: 0 0 0 15px rgba(255, 62, 77, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(255, 62, 77, 0);
+            }
+        }
+
+        .color-option {
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .color-option:hover {
+            transform: scale(1.1);
+        }
+
+        .color-option.selected {
+            border-color: #FF3E4D;
+            box-shadow: 0 0 0 3px rgba(255, 62, 77, 0.3);
+        }
+
+        .tooltip {
+            position: relative;
+        }
+
+        .tooltip .tooltip-text {
+            visibility: hidden;
+            width: 120px;
+            background-color: #0F172A;
+            color: #fff;
+            text-align: center;
+            border-radius: 6px;
+            padding: 5px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 12px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .tooltip:hover .tooltip-text {
+            visibility: visible;
+            opacity: 1;
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#FF3E4D',
+                        secondary: '#0F172A',
+                        dark: '#1E293B',
+                        light: '#F8FAFC',
+                        accent: '#FEC600',
+                        neon: '#00F0FF',
+                    },
+                    fontFamily: {
+                        sans: ['Vazirmatn', 'sans-serif'],
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse': 'pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-light text-dark">
+
+<div class="progress-container">
+    <div class="progress-bar" id="progressBar"></div>
+</div>
+
+<header class="gradient-bg text-white sticky top-0 z-50 shadow-lg">
+    <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+        <div class="flex items-center space-x-4 space-x-reverse">
+            <a href="index.html" class="text-3xl font-extrabold">
+                <span class="text-primary">KAFSH</span><span class="text-neon">AR</span>
+            </a>
+            <nav class="hidden lg:flex space-x-8 space-x-reverse">
+                <a href="index.html" class="hover:text-accent transition flex items-center group">
+                    <i class="fas fa-home ml-2 transition-transform group-hover:scale-110"></i>
+                    <span
+                        class="relative after:absolute after:bottom-0 after:right-0 after:w-0 after:h-0.5 after:bg-accent after:transition-all after:duration-300 group-hover:after:w-full">خانه</span>
+                </a>
+                <a href="products.html" class="hover:text-accent transition flex items-center group">
+                    <i class="fas fa-shoe-prints ml-2 transition-transform group-hover:scale-110"></i>
+                    <span
+                        class="relative after:absolute after:bottom-0 after:right-0 after:w-0 after:h-0.5 after:bg-accent after:transition-all after:duration-300 group-hover:after:w-full">محصولات</span>
+                </a>
+                <a href="ar-experience.html" class="hover:text-accent transition flex items-center group">
+                    <i class="fas fa-mobile-alt ml-2 transition-transform group-hover:scale-110"></i>
+                    <span
+                        class="relative after:absolute after:bottom-0 after:right-0 after:w-0 after:h-0.5 after:bg-accent after:transition-all after:duration-300 group-hover:after:w-full">تجربه AR</span>
+                </a>
+                <a href="index.html#best-sellers" class="hover:text-accent transition flex items-center group">
+                    <i class="fas fa-fire ml-2 transition-transform group-hover:scale-110"></i>
+                    <span
+                        class="relative after:absolute after:bottom-0 after:right-0 after:w-0 after:h-0.5 after:bg-accent after:transition-all after:duration-300 group-hover:after:w-full">پرفروش‌ها</span>
+                </a>
+                <a href="index.html#about" class="hover:text-accent transition flex items-center group">
+                    <i class="fas fa-info-circle ml-2 transition-transform group-hover:scale-110"></i>
+                    <span
+                        class="relative after:absolute after:bottom-0 after:right-0 after:w-0 after:h-0.5 after:bg-accent after:transition-all after:duration-300 group-hover:after:w-full">درباره ما</span>
+                </a>
+            </nav>
+        </div>
+
+        <div class="flex items-center space-x-4 space-x-reverse">
+            <button class="p-3 rounded-full hover:bg-white/10 transition relative group">
+                <i class="fas fa-search transition-transform group-hover:scale-110"></i>
+                <span
+                    class="absolute -bottom-1 left-1/2 w-0 h-0.5 bg-accent transition-all duration-300 group-hover:w-3/4 group-hover:-translate-x-1/2"></span>
+            </button>
+
+            <button class="p-3 rounded-full hover:bg-white/10 transition relative group">
+                <i class="fas fa-user transition-transform group-hover:scale-110"></i>
+                <span
+                    class="absolute -bottom-1 left-1/2 w-0 h-0.5 bg-accent transition-all duration-300 group-hover:w-3/4 group-hover:-translate-x-1/2"></span>
+            </button>
+
+            <button id="cart-button" class="p-3 rounded-full hover:bg-white/10 transition relative group">
+                <i class="fas fa-shopping-cart transition-transform group-hover:scale-110"></i>
+                <span id="cart-count"
+                      class="absolute -top-1 -right-1 bg-primary text-white text-xs rounded-full h-6 w-6 flex items-center justify-center pulse">3</span>
+                <span
+                    class="absolute -bottom-1 left-1/2 w-0 h-0.5 bg-accent transition-all duration-300 group-hover:w-3/4 group-hover:-translate-x-1/2"></span>
+            </button>
+
+            <button id="mobile-menu-button"
+                    class="lg:hidden p-3 rounded-full hover:bg-white/10 transition transform hover:scale-110">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </div>
+</header>
+
+<div id="mobile-menu" class="mobile-menu p-6">
+    <div class="flex justify-between items-center mb-8">
+        <h3 class="text-xl font-bold">
+            <span class="text-primary">KAFSH</span><span class="text-accent">AR</span>
+        </h3>
+        <button id="close-mobile-menu" class="p-2 rounded-full hover:bg-gray-100 transform hover:rotate-90 transition">
+            <i class="fas fa-times"></i>
+        </button>
+    </div>
+    <nav class="space-y-4">
+        <a href="index.html" class="block py-3 px-4 hover:bg-gray-100 rounded-lg transition flex items-center">
+            <i class="fas fa-home ml-2"></i>
+            <span class="flex-1">خانه</span>
+            <i class="fas fa-chevron-left text-gray-400"></i>
+        </a>
+        <a href="products.html" class="block py-3 px-4 hover:bg-gray-100 rounded-lg transition flex items-center">
+            <i class="fas fa-shoe-prints ml-2"></i>
+            <span class="flex-1">محصولات</span>
+            <i class="fas fa-chevron-left text-gray-400"></i>
+        </a>
+        <a href="ar-experience.html"
+           class="block py-3 px-4 hover:bg-gray-100 rounded-lg transition flex items-center bg-primary/10 text-primary">
+            <i class="fas fa-mobile-alt ml-2"></i>
+            <span class="flex-1">تجربه AR</span>
+            <i class="fas fa-chevron-left text-gray-400"></i>
+        </a>
+        <a href="index.html#best-sellers"
+           class="block py-3 px-4 hover:bg-gray-100 rounded-lg transition flex items-center">
+            <i class="fas fa-fire ml-2"></i>
+            <span class="flex-1">پرفروش‌ها</span>
+            <i class="fas fa-chevron-left text-gray-400"></i>
+        </a>
+        <a href="index.html#about" class="block py-3 px-4 hover:bg-gray-100 rounded-lg transition flex items-center">
+            <i class="fas fa-info-circle ml-2"></i>
+            <span class="flex-1">درباره ما</span>
+            <i class="fas fa-chevron-left text-gray-400"></i>
+        </a>
+    </nav>
+    <div class="absolute bottom-6 left-6 right-6">
+        <button
+            class="w-full bg-gradient-to-r from-primary to-accent text-white py-3 rounded-lg font-bold transform hover:scale-[1.02] transition shadow-lg hover:shadow-xl">
+            <i class="fas fa-user ml-2"></i> ورود / ثبت‌نام
+        </button>
+    </div>
+</div>
+
+<div id="cart-overlay" class="cart-overlay p-6 flex flex-col">
+    <div class="flex justify-between items-center mb-6 border-b pb-4">
+        <h3 class="text-xl font-bold flex items-center">
+            <i class="fas fa-shopping-cart ml-2 text-primary"></i>
+            <span>سبد خرید شما</span>
+            <span id="cart-items-count"
+                  class="bg-primary text-white text-sm rounded-full h-6 w-6 flex items-center justify-center mr-2">2</span>
+        </h3>
+        <button id="close-cart" class="p-2 rounded-full hover:bg-gray-100 transform hover:rotate-90 transition">
+            <i class="fas fa-times"></i>
+        </button>
+    </div>
+
+    <div id="cart-items" class="flex-1 overflow-y-auto">
+        <div class="flex items-center border-b py-4 transition hover:bg-gray-50">
+            <div class="w-20 h-20 bg-gray-100 rounded-lg overflow-hidden mr-4 relative">
+                <img
+                    src="https://static.nike.com/a/images/t_PDP_1280_v1/f_auto,q_auto:eco/skwgyqrbfzhu6uyeh0gg/air-max-270-mens-shoes-KkLcGR.png"
+                    alt="کفش" class="w-full h-full object-cover">
+                <div class="absolute top-1 left-1 bg-primary text-white text-xs px-2 py-1 rounded">جدید</div>
+            </div>
+            <div class="flex-1">
+                <h4 class="font-bold">نایک ایر مکس ۲۷۰</h4>
+                <p class="text-gray-600 text-sm">سایز: 42</p>
+                <div class="flex justify-between items-center mt-2">
+                    <div class="flex items-center border rounded-lg overflow-hidden">
+                        <button
+                            class="w-8 h-8 bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition">
+                            <i class="fas fa-minus text-xs"></i>
+                        </button>
+                        <span class="mx-2 w-8 text-center">1</span>
+                        <button
+                            class="w-8 h-8 bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition">
+                            <i class="fas fa-plus text-xs"></i>
+                        </button>
+                    </div>
+                    <span class="font-bold text-primary">۴,۲۹۰,۰۰۰ تومان</span>
+                </div>
+            </div>
+            <button class="text-gray-400 hover:text-primary mr-4 transition transform hover:scale-110">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+
+        <div class="flex items-center border-b py-4 transition hover:bg-gray-50">
+            <div class="w-20 h-20 bg-gray-100 rounded-lg overflow-hidden mr-4 relative">
+                <img
+                    src="https://assets.adidas.com/images/h_840,f_auto,q_auto,fl_lossy,c_fill,g_auto/450c0818c97c4a7b8f0aae8e00f5b7b3_9366/Ultraboost_22_Shoes_Black_GZ0127_01_standard.jpg"
+                    alt="کفش" class="w-full h-full object-cover">
+                <div class="absolute top-1 left-1 bg-accent text-dark text-xs px-2 py-1 rounded">پرفروش</div>
+            </div>
+            <div class="flex-1">
+                <h4 class="font-bold">آدیداس اولترا بوست</h4>
+                <p class="text-gray-600 text-sm">سایز: 41</p>
+                <div class="flex justify-between items-center mt-2">
+                    <div class="flex items-center border rounded-lg overflow-hidden">
+                        <button
+                            class="w-8 h-8 bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition">
+                            <i class="fas fa-minus text-xs"></i>
+                        </button>
+                        <span class="mx-2 w-8 text-center">2</span>
+                        <button
+                            class="w-8 h-8 bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition">
+                            <i class="fas fa-plus text-xs"></i>
+                        </button>
+                    </div>
+                    <span class="font-bold text-primary">۱۱,۷۸۰,۰۰۰ تومان</span>
+                </div>
+            </div>
+            <button class="text-gray-400 hover:text-primary mr-4 transition transform hover:scale-110">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    </div>
+
+    <div class="border-t pt-4">
+        <div class="flex justify-between items-center mb-2">
+            <span class="text-gray-600">جمع جزئی:</span>
+            <span class="font-medium">۱۶,۰۷۰,۰۰۰ تومان</span>
+        </div>
+        <div class="flex justify-between items-center mb-2">
+            <span class="text-gray-600">تخفیف:</span>
+            <span class="font-medium text-green-600">-۱,۲۰۰,۰۰۰ تومان</span>
+        </div>
+        <div class="flex justify-between items-center mb-4 border-t pt-2">
+            <span class="font-bold">جمع کل:</span>
+            <span id="cart-total" class="font-bold text-xl text-primary">۱۴,۸۷۰,۰۰۰ تومان</span>
+        </div>
+        <button
+            class="w-full bg-gradient-to-r from-primary to-accent hover:from-red-600 hover:to-yellow-500 text-white py-3 rounded-lg font-bold mb-3 transition transform hover:scale-[1.01] shadow-lg hover:shadow-xl">
+            <i class="fas fa-credit-card ml-2"></i> پرداخت نهایی
+        </button>
+        <button class="w-full bg-gray-200 hover:bg-gray-300 text-dark py-3 rounded-lg font-bold transition">
+            <i class="fas fa-arrow-left ml-2"></i> ادامه خرید
+        </button>
+    </div>
+</div>
+
+<div class="ar-viewer">
+    <canvas id="ar-canvas"></canvas>
+
+    <div class="ar-toolbar">
+        <div class="ar-button tooltip" id="change-color" title="تغییر رنگ">
+            <i class="fas fa-palette"></i>
+            <span class="tooltip-text">تغییر رنگ کفش</span>
+        </div>
+        <div class="ar-button tooltip" id="measure" title="اندازه‌گیری">
+            <i class="fas fa-ruler-combined"></i>
+            <span class="tooltip-text">اندازه‌گیری</span>
+        </div>
+        <div class="ar-button bg-primary text-white tooltip" id="capture" title="ثبت تصویر">
+            <i class="fas fa-camera"></i>
+            <span class="tooltip-text">ثبت تصویر</span>
+        </div>
+        <div class="ar-button tooltip" id="share" title="اشتراک‌گذاری">
+            <i class="fas fa-share-alt"></i>
+            <span class="tooltip-text">اشتراک‌گذاری</span>
+        </div>
+        <div class="ar-button tooltip" id="exit-ar" title="خروج">
+            <i class="fas fa-times"></i>
+            <span class="tooltip-text">خروج از AR</span>
+        </div>
+    </div>
+
+    <div class="ar-instruction" id="ar-instruction">
+        <div class="w-24 h-24 bg-primary/20 rounded-full flex items-center justify-center mb-6 floating-shoe">
+            <i class="fas fa-shoe-prints text-4xl text-neon"></i>
+        </div>
+        <h2 class="text-2xl font-bold mb-3">تجربه AR منحصر به فرد</h2>
+        <p class="text-gray-300 mb-6">برای شروع تجربه AR، اجازه دسترسی به دوربین را فعال کنید. سپس کفش را در محیط واقعی
+            خود امتحان کنید و از قابلیت‌های پیشرفته مانند تغییر رنگ و اندازه‌گیری استفاده نمایید.</p>
+        <button
+            class="btn-hover-effect bg-gradient-to-r from-neon to-accent hover:from-cyan-500 hover:to-yellow-500 text-secondary px-8 py-3 rounded-lg font-bold shadow-lg"
+            id="start-ar">
+            <i class="fas fa-camera ml-2"></i> فعال کردن AR
+        </button>
+    </div>
+
+    <div id="color-picker"
+         class="hidden absolute top-4 left-4 bg-white/90 backdrop-blur-sm p-4 rounded-xl shadow-2xl z-50">
+        <h4 class="font-bold mb-3 text-center">انتخاب رنگ کفش</h4>
+        <div class="grid grid-cols-4 gap-3">
+            <div class="color-option w-10 h-10 rounded-full bg-red-500 cursor-pointer selected"
+                 data-color="#FF3E4D"></div>
+            <div class="color-option w-10 h-10 rounded-full bg-black cursor-pointer" data-color="#000000"></div>
+            <div class="color-option w-10 h-10 rounded-full bg-white cursor-pointer border" data-color="#FFFFFF"></div>
+            <div class="color-option w-10 h-10 rounded-full bg-blue-500 cursor-pointer" data-color="#3B82F6"></div>
+            <div class="color-option w-10 h-10 rounded-full bg-yellow-400 cursor-pointer" data-color="#FEC600"></div>
+            <div class="color-option w-10 h-10 rounded-full bg-green-500 cursor-pointer" data-color="#22C55E"></div>
+            <div class="color-option w-10 h-10 rounded-full bg-purple-500 cursor-pointer" data-color="#A855F7"></div>
+            <div class="color-option w-10 h-10 rounded-full bg-pink-500 cursor-pointer" data-color="#EC4899"></div>
+        </div>
+    </div>
+</div>
+
+<div class="footer-wave">
+    <svg data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none">
+        <path
+            d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V0H0V27.35A600.21,600.21,0,0,0,321.39,56.44Z"
+            class="shape-fill"></path>
+    </svg>
+</div>
+
+<footer class="bg-secondary text-white pt-16 pb-8">
+    <div class="container mx-auto px-4">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
+            <div>
+                <h3 class="text-2xl font-bold mb-6">
+                    <span class="text-primary">KAFSH</span><span class="text-neon">AR</span>
+                </h3>
+                <p class="text-gray-400 mb-6">فروشگاه تخصصی کفش‌های لیمیتد و منحصر به فرد با قابلیت تجربه واقعیت افزوده
+                    قبل از خرید</p>
+                <div class="flex space-x-4 space-x-reverse">
+                    <a href="#"
+                       class="w-10 h-10 bg-white/10 hover:bg-primary rounded-full flex items-center justify-center transition">
+                        <i class="fab fa-instagram"></i>
+                    </a>
+                    <a href="#"
+                       class="w-10 h-10 bg-white/10 hover:bg-primary rounded-full flex items-center justify-center transition">
+                        <i class="fab fa-telegram"></i>
+                    </a>
+                    <a href="#"
+                       class="w-10 h-10 bg-white/10 hover:bg-primary rounded-full flex items-center justify-center transition">
+                        <i class="fab fa-twitter"></i>
+                    </a>
+                    <a href="#"
+                       class="w-10 h-10 bg-white/10 hover:bg-primary rounded-full flex items-center justify-center transition">
+                        <i class="fab fa-whatsapp"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div>
+                <h4 class="font-bold text-lg mb-6">لینک‌های مفید</h4>
+                <ul class="space-y-3">
+                    <li><a href="index.html" class="text-gray-400 hover:text-accent transition">صفحه اصلی</a></li>
+                    <li><a href="products.html" class="text-gray-400 hover:text-accent transition">محصولات</a></li>
+                    <li><a href="index.html#best-sellers"
+                           class="text-gray-400 hover:text-accent transition">تخفیف‌ها</a></li>
+                    <li><a href="#" class="text-gray-400 hover:text-accent transition">مقالات</a></li>
+                    <li><a href="index.html#about" class="text-gray-400 hover:text-accent transition">درباره ما</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h4 class="font-bold text-lg mb-6">خدمات مشتریان</h4>
+                <ul class="space-y-3">
+                    <li><a href="#" class="text-gray-400 hover:text-accent transition">حساب کاربری</a></li>
+                    <li><a href="#" class="text-gray-400 hover:text-accent transition">پیگیری سفارش</a></li>
+                    <li><a href="#" class="text-gray-400 hover:text-accent transition">شرایط بازگرداندن</a></li>
+                    <li><a href="#" class="text-gray-400 hover:text-accent transition">راهنمای اندازه</a></li>
+                    <li><a href="#" class="text-gray-400 hover:text-accent transition">سوالات متداول</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h4 class="font-bold text-lg mb-6">تماس با ما</h4>
+                <ul class="space-y-3 text-gray-400">
+                    <li class="flex items-start">
+                        <i class="fas fa-map-marker-alt mt-1 ml-2 text-primary"></i>
+                        <span>تهران، خیابان ولیعصر، پلاک ۱۲۳۴</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-phone mt-1 ml-2 text-primary"></i>
+                        <span>۰۲۱-۱۲۳۴۵۶۷۸</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-envelope mt-1 ml-2 text-primary"></i>
+                        <span>info@kafshar.com</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-clock mt-1 ml-2 text-primary"></i>
+                        <span>شنبه تا پنجشنبه: ۹ صبح تا ۹ شب</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center">
+            <div class="flex gap-2">
+                <p class="text-primary mb-4 md:mb-0">طراحی و توسعه </p>
+                <p class="text-neon mb-4 md:mb-0"> امیر حسین ناظم</p>
+            </div>
+            <div class="flex space-x-6 space-x-reverse">
+                <a href="#" class="text-gray-400 hover:text-white transition">حریم خصوصی</a>
+                <a href="#" class="text-gray-400 hover:text-white transition">شرایط و ضوابط</a>
+                <a href="#" class="text-gray-400 hover:text-white transition">سوالات متداول</a>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<button id="back-to-top"
+        class="fixed bottom-6 left-6 bg-gradient-to-br from-primary to-accent text-white w-14 h-14 rounded-full flex items-center justify-center shadow-xl hover:shadow-2xl transition transform hover:scale-110 z-50 opacity-0 invisible">
+    <i class="fas fa-arrow-up text-xl"></i>
+</button>
+
+<div id="notification" class="notification">
+    <i class="fas fa-check-circle"></i>
+    <span id="notification-message">عملیات با موفقیت انجام شد</span>
+</div>
+
+<script>
+
+    const cartButton = document.getElementById('cart-button');
+    const closeCart = document.getElementById('close-cart');
+    const cartOverlay = document.getElementById('cart-overlay');
+
+    cartButton.addEventListener('click', () => {
+        cartOverlay.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    });
+
+    closeCart.addEventListener('click', () => {
+        cartOverlay.classList.remove('active');
+        document.body.style.overflow = '';
+    });
+
+
+    const mobileMenuButton = document.getElementById('mobile-menu-button');
+    const closeMobileMenu = document.getElementById('close-mobile-menu');
+    const mobileMenu = document.getElementById('mobile-menu');
+
+    mobileMenuButton.addEventListener('click', () => {
+        mobileMenu.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    });
+
+    closeMobileMenu.addEventListener('click', () => {
+        mobileMenu.classList.remove('active');
+        document.body.style.overflow = '';
+    });
+
+
+    document.getElementById('back-to-top').addEventListener('click', () => {
+        window.scrollTo({top: 0, behavior: 'smooth'});
+    });
+
+    window.addEventListener('scroll', () => {
+        const scrollBtn = document.getElementById('back-to-top');
+        if (window.scrollY > 300) {
+            scrollBtn.classList.remove('opacity-0', 'invisible');
+            scrollBtn.classList.add('opacity-100', 'visible');
+        } else {
+            scrollBtn.classList.remove('opacity-100', 'visible');
+            scrollBtn.classList.add('opacity-0', 'invisible');
+        }
+
+
+        const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+        const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const scrolled = (winScroll / height) * 100;
+        document.getElementById("progressBar").style.width = scrolled + "%";
+    });
+
+
+    let scene, camera, renderer, effect, controls, shoeModel, raycaster, mouse;
+    let isARMode = false;
+    let currentColor = 0xFF3E4D;
+    let isMeasuring = false;
+    let measurePoints = [];
+    let measureLines = [];
+    let measureTexts = [];
+
+    function initAR() {
+
+        scene = new THREE.Scene();
+        scene.background = null;
+
+
+        camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(0, 0, 0);
+
+
+        renderer = new THREE.WebGLRenderer({
+            canvas: document.getElementById('ar-canvas'),
+            antialias: true,
+            alpha: true
+        });
+        renderer.setPixelRatio(window.devicePixelRatio);
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.autoClear = false;
+
+        effect = new THREE.StereoEffect(renderer);
+        effect.setSize(window.innerWidth, window.innerHeight);
+
+
+        controls = new THREE.DeviceOrientationControls(camera);
+
+
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+        scene.add(ambientLight);
+
+        const directionalLight1 = new THREE.DirectionalLight(0xffffff, 0.8);
+        directionalLight1.position.set(1, 1, 1);
+        scene.add(directionalLight1);
+
+        const directionalLight2 = new THREE.DirectionalLight(0xffffff, 0.5);
+        directionalLight2.position.set(-1, -1, -1);
+        scene.add(directionalLight2);
+
+        const hemisphereLight = new THREE.HemisphereLight(0xffffff, 0x444444, 0.3);
+        scene.add(hemisphereLight);
+
+
+        raycaster = new THREE.Raycaster();
+        mouse = new THREE.Vector2();
+
+
+        createShoeModel();
+
+
+        window.addEventListener('resize', onWindowResize);
+
+
+        window.addEventListener('click', onDocumentClick, false);
+        window.addEventListener('touchstart', onDocumentClick, false);
+
+
+        animate();
+    }
+
+    function createShoeModel() {
+
+        if (shoeModel) {
+            scene.remove(shoeModel);
+            measurePoints.forEach(point => scene.remove(point));
+            measureLines.forEach(line => scene.remove(line));
+            measureTexts.forEach(text => scene.remove(text));
+            measurePoints = [];
+            measureLines = [];
+            measureTexts = [];
+        }
+
+
+        shoeModel = new THREE.Group();
+
+
+        const shoeBodyGeometry = new THREE.BoxGeometry(0.3, 0.1, 0.15);
+        shoeBodyGeometry.translate(0, 0.05, 0);
+        const shoeBodyMaterial = new THREE.MeshPhongMaterial({
+            color: currentColor,
+            shininess: 30,
+            specular: 0x111111
+        });
+        const shoeBody = new THREE.Mesh(shoeBodyGeometry, shoeBodyMaterial);
+        shoeModel.add(shoeBody);
+
+
+        const soleGeometry = new THREE.BoxGeometry(0.32, 0.03, 0.17);
+        soleGeometry.translate(0, -0.015, 0);
+        const soleMaterial = new THREE.MeshPhongMaterial({
+            color: 0x333333,
+            shininess: 10
+        });
+        const sole = new THREE.Mesh(soleGeometry, soleMaterial);
+        shoeModel.add(sole);
+
+
+        for (let i = 0; i < 3; i++) {
+            const strapGeometry = new THREE.BoxGeometry(0.25, 0.01, 0.02);
+            const strapMaterial = new THREE.MeshPhongMaterial({
+                color: 0xFFFFFF,
+                shininess: 50
+            });
+            const strap = new THREE.Mesh(strapGeometry, strapMaterial);
+            strap.position.set(0, 0.08 + i * 0.02, 0);
+            strap.rotation.z = Math.PI / 4;
+            shoeModel.add(strap);
+        }
+
+
+        const tongueGeometry = new THREE.BoxGeometry(0.15, 0.08, 0.01);
+        tongueGeometry.translate(0, 0.08, 0.08);
+        const tongueMaterial = new THREE.MeshPhongMaterial({
+            color: 0xFFFFFF,
+            shininess: 20
+        });
+        const tongue = new THREE.Mesh(tongueGeometry, tongueMaterial);
+        shoeModel.add(tongue);
+
+
+        for (let i = 0; i < 4; i++) {
+            const loopGeometry = new THREE.TorusGeometry(0.01, 0.005, 16, 32);
+            const loopMaterial = new THREE.MeshPhongMaterial({
+                color: 0x888888,
+                metalness: 0.5,
+                roughness: 0.3
+            });
+            const loop = new THREE.Mesh(loopGeometry, loopMaterial);
+            loop.position.set(-0.1 + i * 0.06, 0.12, 0.05);
+            loop.rotation.x = Math.PI / 2;
+            shoeModel.add(loop);
+        }
+
+
+        const logoGeometry = new THREE.PlaneGeometry(0.05, 0.02);
+        const logoMaterial = new THREE.MeshBasicMaterial({
+            color: 0xFFFFFF,
+            side: THREE.DoubleSide
+        });
+        const logo = new THREE.Mesh(logoGeometry, logoMaterial);
+        logo.position.set(0, 0.12, -0.07);
+        logo.rotation.x = Math.PI / 2;
+        shoeModel.add(logo);
+
+
+        shoeModel.position.set(0, 0, -0.5);
+        scene.add(shoeModel);
+    }
+
+    function onWindowResize() {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        effect.setSize(window.innerWidth, window.innerHeight);
+    }
+
+    function animate() {
+        requestAnimationFrame(animate);
+
+        if (isARMode && controls) {
+            controls.update();
+        }
+
+        if (shoeModel) {
+            if (!isARMode) {
+                shoeModel.rotation.y += 0.01;
+            }
+        }
+
+        if (isARMode) {
+            renderer.clear();
+            effect.render(scene, camera);
+        } else {
+            renderer.render(scene, camera);
+        }
+    }
+
+    function onDocumentClick(event) {
+        if (!isARMode || !isMeasuring) return;
+
+
+        mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+        mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+
+
+        raycaster.setFromCamera(mouse, camera);
+
+
+        const intersects = raycaster.intersectObject(shoeModel, true);
+
+        if (intersects.length > 0) {
+            const point = intersects[0].point;
+
+
+            const sphereGeometry = new THREE.SphereGeometry(0.01, 16, 16);
+            const sphereMaterial = new THREE.MeshBasicMaterial({color: 0xFF0000});
+            const sphere = new THREE.Mesh(sphereGeometry, sphereMaterial);
+            sphere.position.copy(point);
+            scene.add(sphere);
+            measurePoints.push(sphere);
+
+
+            if (measurePoints.length >= 2) {
+                const point1 = measurePoints[measurePoints.length - 2].position;
+                const point2 = measurePoints[measurePoints.length - 1].position;
+
+
+                const lineGeometry = new THREE.BufferGeometry().setFromPoints([point1, point2]);
+                const lineMaterial = new THREE.LineBasicMaterial({color: 0x00FF00});
+                const line = new THREE.Line(lineGeometry, lineMaterial);
+                scene.add(line);
+                measureLines.push(line);
+
+
+                const distance = point1.distanceTo(point2);
+
+
+                const textCanvas = document.createElement('canvas');
+                textCanvas.width = 128;
+                textCanvas.height = 64;
+                const context = textCanvas.getContext('2d');
+                context.fillStyle = 'rgba(0, 0, 0, 0.7)';
+                context.fillRect(0, 0, textCanvas.width, textCanvas.height);
+                context.font = 'Bold 20px Vazirmatn';
+                context.fillStyle = 'white';
+                context.textAlign = 'center';
+                context.textBaseline = 'middle';
+                context.fillText(distance.toFixed(2) + 'm', textCanvas.width / 2, textCanvas.height / 2);
+
+                const texture = new THREE.CanvasTexture(textCanvas);
+                const textMaterial = new THREE.SpriteMaterial({map: texture});
+                const textSprite = new THREE.Sprite(textMaterial);
+                textSprite.position.copy(point1.clone().lerp(point2, 0.5));
+                textSprite.scale.set(0.1, 0.05, 1);
+                scene.add(textSprite);
+                measureTexts.push(textSprite);
+            }
+        }
+    }
+
+
+    document.getElementById('start-ar').addEventListener('click', function () {
+        if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+
+            DeviceOrientationEvent.requestPermission()
+                .then(response => {
+                    if (response === 'granted') {
+                        startARExperience();
+                    } else {
+                        showNotification('برای استفاده از AR باید اجازه دسترسی به سنسورهای دستگاه را بدهید.');
+                    }
+                })
+                .catch(console.error);
+        } else {
+
+            startARExperience();
+        }
+    });
+
+    function startARExperience() {
+        isARMode = true;
+        document.getElementById('ar-instruction').classList.add('ar-instruction-hidden');
+
+
+        shoeModel.position.set(0, -0.2, -0.5);
+
+
+        if (controls) {
+            controls.connect();
+        }
+
+        showNotification('حالت AR فعال شد. دستگاه را حرکت دهید تا کفش را در محیط ببینید.');
+    }
+
+
+    document.getElementById('exit-ar').addEventListener('click', function () {
+        isARMode = false;
+        document.getElementById('ar-instruction').classList.remove('ar-instruction-hidden');
+        shoeModel.position.set(0, 0, -0.5);
+
+
+        if (controls) {
+            controls.disconnect();
+        }
+
+
+        document.getElementById('color-picker').classList.add('hidden');
+
+
+        isMeasuring = false;
+        document.getElementById('measure').classList.remove('active');
+    });
+
+
+    document.getElementById('change-color').addEventListener('click', function () {
+        const colorPicker = document.getElementById('color-picker');
+        if (colorPicker.classList.contains('hidden')) {
+            colorPicker.classList.remove('hidden');
+        } else {
+            colorPicker.classList.add('hidden');
+        }
+    });
+
+
+    document.querySelectorAll('.color-option').forEach(option => {
+        option.addEventListener('click', function () {
+            document.querySelectorAll('.color-option').forEach(opt => opt.classList.remove('selected'));
+            this.classList.add('selected');
+
+            const newColor = this.getAttribute('data-color');
+            currentColor = parseInt(newColor.replace('#', '0x'));
+
+            shoeModel.traverse(function (child) {
+                if (child.isMesh && child.material.color) {
+                    if (child.material.color.getHex() !== 0x333333 && // زیره
+                        child.material.color.getHex() !== 0xFFFFFF && // بندها
+                        child.material.color.getHex() !== 0x888888) { // حلقه‌ها
+                        child.material.color.setHex(currentColor);
+                    }
+                }
+            });
+
+            showNotification('رنگ کفش تغییر کرد');
+            document.getElementById('color-picker').classList.add('hidden');
+        });
+    });
+
+
+    document.getElementById('measure').addEventListener('click', function () {
+        isMeasuring = !isMeasuring;
+
+        if (isMeasuring) {
+            this.classList.add('active');
+            showNotification('حالت اندازه‌گیری فعال شد. روی نقاط مختلف کفش کلیک کنید.');
+        } else {
+            this.classList.remove('active');
+
+
+            measurePoints.forEach(point => scene.remove(point));
+            measureLines.forEach(line => scene.remove(line));
+            measureTexts.forEach(text => scene.remove(text));
+            measurePoints = [];
+            measureLines = [];
+            measureTexts = [];
+        }
+    });
+
+
+    document.getElementById('capture').addEventListener('click', function () {
+        const link = document.createElement('a');
+        link.download = 'kafsh-ar-capture-' + new Date().getTime() + '.png';
+        link.href = document.getElementById('ar-canvas').toDataURL('image/png');
+        link.click();
+
+        showNotification('تصویر با موفقیت ذخیره شد');
+    });
+
+
+    document.getElementById('share').addEventListener('click', function () {
+        if (navigator.share) {
+            navigator.share({
+                title: 'تجربه AR کفش',
+                text: 'من این کفش رو با AR امتحان کردم! واقعا جذابه 😍',
+                url: window.location.href
+            }).catch(err => {
+                showNotification('اشتراک‌گذاری لغو شد');
+            });
+        } else {
+            showNotification('امکان اشتراک‌گذاری در این مرورگر وجود ندارد');
+        }
+    });
+
+
+    function showNotification(message) {
+        const notification = document.getElementById('notification');
+        const notificationMessage = document.getElementById('notification-message');
+
+        notificationMessage.textContent = message;
+        notification.classList.add('show');
+
+        setTimeout(() => {
+            notification.classList.remove('show');
+        }, 3000);
+    }
+
+
+    window.addEventListener('DOMContentLoaded', () => {
+        initAR();
+
+
+        document.addEventListener('mousemove', (e) => {
+            if (!isARMode) {
+                const x = e.clientX / window.innerWidth;
+                const y = e.clientY / window.innerHeight;
+
+                if (shoeModel) {
+                    shoeModel.rotation.x = (y - 0.5) * 0.2;
+                    shoeModel.rotation.y = (x - 0.5) * 0.2 + Math.PI / 4;
+                }
+            }
+        });
+    });
+</script>
+</body>
+</html>

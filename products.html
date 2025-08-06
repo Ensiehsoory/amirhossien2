@@ -1,0 +1,2368 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>فروشگاه کفش AR | محصولات</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/three@0.132.2/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.132.2/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.132.2/examples/js/loaders/GLTFLoader.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#FF3E4D',
+                        secondary: '#0F172A',
+                        dark: '#1E293B',
+                        light: '#F8FAFC',
+                        accent: '#FEC600',
+                        neon: '#00F0FF',
+                    },
+                    fontFamily: {
+                        sans: ['Vazirmatn', 'sans-serif'],
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'bounce-slow': 'bounce 3s infinite',
+                        'rotate-shoe': 'rotateShoe 20s linear infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': {transform: 'translateY(0)'},
+                            '50%': {transform: 'translateY(-20px)'},
+                        },
+                        rotateShoe: {
+                            '0%': {transform: 'rotateY(0deg)'},
+                            '100%': {transform: 'rotateY(360deg)'},
+                        }
+                    },
+                    spacing: {
+                        '128': '32rem',
+                        '144': '36rem',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@100..900&display=swap');
+
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            background-color: #F8FAFC;
+            scroll-behavior: smooth;
+        }
+
+        .gradient-bg {
+            background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+        }
+
+        .product-card {
+            transition: all 0.3s ease;
+        }
+
+        .product-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+
+        .ar-overlay {
+            background: rgba(15, 23, 42, 0.8);
+        }
+
+        .glow-effect {
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.5);
+        }
+
+        .btn-hover-effect {
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-hover-effect:after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transform: translateX(-100%);
+            transition: transform 0.6s ease;
+        }
+
+        .btn-hover-effect:hover:after {
+            transform: translateX(100%);
+        }
+
+        .text-gradient {
+            background: linear-gradient(90deg, #FF3E4D 0%, #FEC600 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .ar-mockup {
+            border-radius: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            border: 10px solid #1E293B;
+        }
+
+        .cart-overlay {
+            position: fixed;
+            top: 0;
+            right: -100%;
+            width: 100%;
+            max-width: 450px;
+            height: 100%;
+            background: white;
+            z-index: 1000;
+            transition: right 0.3s ease;
+            box-shadow: -5px 0 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .cart-overlay.active {
+            right: 0;
+        }
+
+        .cart-item {
+            transition: all 0.3s ease;
+        }
+
+        .cart-item:hover {
+            background-color: #F8FAFC;
+        }
+
+        .mobile-menu {
+            position: fixed;
+            top: 0;
+            right: -100%;
+            width: 80%;
+            max-width: 320px;
+            height: 100%;
+            background: white;
+            z-index: 1000;
+            transition: right 0.3s ease;
+            box-shadow: -5px 0 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .mobile-menu.active {
+            right: 0;
+        }
+
+        #shoe-container {
+            width: 100%;
+            height: 500px;
+            position: relative;
+            overflow: hidden;
+            border-radius: 20px;
+            background: linear-gradient(145deg, #f0f0f0, #ffffff);
+            box-shadow: 20px 20px 60px #d9d9d9, -20px -20px 60px #ffffff;
+        }
+
+        #shoe-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .shoe-controls {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+            z-index: 10;
+        }
+
+        .color-option {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid white;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s;
+        }
+
+        .color-option:hover {
+            transform: scale(1.1);
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .comparison-table th, .comparison-table td {
+            border: 1px solid #e2e8f0;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .comparison-table th {
+            background-color: #f8fafc;
+            font-weight: bold;
+        }
+
+        .search-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            width: 300px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            z-index: 100;
+            padding: 15px;
+            display: none;
+        }
+
+        .search-dropdown.active {
+            display: block;
+        }
+
+        .user-panel {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            width: 250px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            z-index: 100;
+            padding: 15px;
+            display: none;
+        }
+
+        .user-panel.active {
+            display: block;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #FF3E4D;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #e23341;
+        }
+
+        .parallax-section {
+            background-attachment: fixed;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-size: cover;
+            position: relative;
+        }
+
+        .shoe-animation-container {
+            perspective: 1000px;
+            margin: 50px auto;
+        }
+
+        .animated-shoe {
+            width: 300px;
+            height: 300px;
+            margin: 0 auto;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.5s;
+        }
+
+        .shoe-side {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            backface-visibility: hidden;
+        }
+
+        .interactive-btn {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .interactive-btn:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: 0.5s;
+        }
+
+        .interactive-btn:hover:before {
+            left: 100%;
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 5px;
+            background: #e2e8f0;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1000;
+        }
+
+        .progress-bar {
+            height: 5px;
+            background: linear-gradient(90deg, #FF3E4D, #FEC600);
+            width: 0%;
+            transition: width 0.1s;
+        }
+
+        .ar-viewer {
+            width: 100%;
+            height: 500px;
+            background-color: #000;
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .ar-toolbar {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 10px;
+            border-radius: 50px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .ar-button {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .ar-button:hover {
+            transform: scale(1.1);
+            background: #f0f0f0;
+        }
+
+        .product-slider {
+            display: flex;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            scroll-behavior: smooth;
+            -webkit-overflow-scrolling: touch;
+            gap: 20px;
+            padding: 20px 0;
+        }
+
+        .product-slide {
+            scroll-snap-align: start;
+            flex: 0 0 auto;
+            width: 300px;
+        }
+
+        .section-py {
+            padding-top: 5rem;
+            padding-bottom: 5rem;
+        }
+
+        .section-pt {
+            padding-top: 5rem;
+        }
+
+        .section-pb {
+            padding-bottom: 5rem;
+        }
+
+        .container {
+            padding-left: 1.5rem;
+            padding-right: 1.5rem;
+        }
+
+
+        .product-gallery {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .product-gallery-main {
+            grid-column: span 3;
+            height: 400px;
+            background: #f5f5f5;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .product-gallery-thumbs {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .product-thumb {
+            height: calc((400px - 30px) / 4);
+            background: #f5f5f5;
+            border-radius: 5px;
+            overflow: hidden;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .product-thumb.active {
+            border-color: #FF3E4D;
+        }
+
+        .product-gallery img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .product-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .product-details {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .product-actions {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            position: sticky;
+            top: 20px;
+        }
+
+        .size-option {
+            display: inline-block;
+            padding: 8px 15px;
+            margin: 0 5px 5px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .size-option:hover {
+            border-color: #FF3E4D;
+        }
+
+        .size-option.selected {
+            background: #FF3E4D;
+            color: white;
+            border-color: #FF3E4D;
+        }
+
+        .color-option-circle {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            margin: 0 5px 5px 0;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .color-option-circle.selected {
+            border-color: #333;
+            transform: scale(1.1);
+        }
+
+        .quantity-selector {
+            display: flex;
+            align-items: center;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            overflow: hidden;
+            width: fit-content;
+        }
+
+        .quantity-btn {
+            width: 40px;
+            height: 40px;
+            background: #f5f5f5;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        .quantity-input {
+            width: 50px;
+            height: 40px;
+            text-align: center;
+            border: none;
+            border-left: 1px solid #ddd;
+            border-right: 1px solid #ddd;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .tab-button {
+            padding: 10px 20px;
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .tab-button.active {
+            border-bottom-color: #FF3E4D;
+            color: #FF3E4D;
+        }
+
+        .specs-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .specs-table tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+
+        .specs-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .specs-table td:first-child {
+            font-weight: bold;
+            width: 30%;
+        }
+
+        .filter-section {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .filter-title {
+            font-weight: bold;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            cursor: pointer;
+        }
+
+        .filter-options {
+            margin-top: 10px;
+        }
+
+        .filter-option {
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+        }
+
+        .filter-option input {
+            margin-left: 8px;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            margin-top: 40px;
+        }
+
+        .pagination a {
+            color: #333;
+            padding: 8px 16px;
+            text-decoration: none;
+            border: 1px solid #ddd;
+            margin: 0 4px;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+
+        .pagination a.active {
+            background: #FF3E4D;
+            color: white;
+            border-color: #FF3E4D;
+        }
+
+        .pagination a:hover:not(.active) {
+            background: #f1f1f1;
+        }
+
+        .breadcrumb {
+            padding: 15px 0;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .breadcrumb a {
+            color: #666;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .breadcrumb a:hover {
+            color: #FF3E4D;
+        }
+
+        .breadcrumb span {
+            margin: 0 5px;
+            color: #999;
+        }
+
+
+        @media (max-width: 1024px) {
+            .product-info {
+                grid-template-columns: 1fr;
+            }
+
+            .product-gallery {
+                grid-template-columns: 1fr;
+            }
+
+            .product-gallery-main {
+                grid-column: span 1;
+                height: 300px;
+            }
+
+            .product-gallery-thumbs {
+                flex-direction: row;
+                order: -1;
+                margin-bottom: 10px;
+            }
+
+            .product-thumb {
+                width: calc((100% - 30px) / 4);
+                height: 60px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .product-grid {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            }
+
+            .product-details, .product-actions {
+                padding: 20px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .product-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .product-gallery-main {
+                height: 250px;
+            }
+
+            .product-thumb {
+                height: 50px;
+            }
+        }
+    </style>
+</head>
+<body class="bg-light text-dark">
+
+<div class="progress-container">
+    <div class="progress-bar" id="progressBar"></div>
+</div>
+
+
+<header class="gradient-bg text-white sticky top-0 z-50 shadow-lg">
+    <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+        <div class="flex items-center space-x-4 space-x-reverse">
+            <a href="index.html" class="text-3xl font-extrabold">
+                <span class="text-primary">KAFSH</span><span class="text-neon">AR</span>
+            </a>
+            <nav class="hidden lg:flex space-x-8 space-x-reverse">
+                <a href="index.html" class="hover:text-accent transition flex items-center">
+                    <i class="fas fa-home ml-2"></i> خانه
+                </a>
+                <a href="products.html" class="hover:text-accent transition flex items-center">
+                    <i class="fas fa-shoe-prints ml-2"></i> محصولات
+                </a>
+                <a href="index.html#ar-experience" class="hover:text-accent transition flex items-center">
+                    <i class="fas fa-mobile-alt ml-2"></i> تجربه AR
+                </a>
+                <a href="index.html#best-sellers" class="hover:text-accent transition flex items-center">
+                    <i class="fas fa-fire ml-2"></i> پرفروش‌ها
+                </a>
+                <a href="index.html#about" class="hover:text-accent transition flex items-center">
+                    <i class="fas fa-info-circle ml-2"></i> درباره ما
+                </a>
+            </nav>
+        </div>
+
+        <div class="flex items-center space-x-4 space-x-reverse">
+            <div class="relative">
+                <button id="search-button" class="p-3 rounded-full hover:bg-white/10 transition relative group">
+                    <i class="fas fa-search"></i>
+                    <span
+                        class="absolute -bottom-1 left-1/2 w-0 h-0.5 bg-accent transition-all group-hover:w-3/4 group-hover:-translate-x-1/2"></span>
+                </button>
+                <div id="search-dropdown" class="search-dropdown">
+                    <div class="relative">
+                        <input type="text" placeholder="جستجوی کفش..."
+                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
+                        <button class="absolute left-3 top-2 text-gray-500">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                    <div class="mt-3">
+                        <h4 class="font-bold mb-2">پیشنهادهای پرطرفدار</h4>
+                        <div class="space-y-2">
+                            <a href="product-detail.html" class="flex items-center p-2 hover:bg-gray-100 rounded-lg">
+                                <img
+                                    src="https://static.nike.com/a/images/t_PDP_1280_v1/f_auto,q_auto:eco/skwgyqrbfzhu6uyeh0gg/air-max-270-mens-shoes-KkLcGR.png"
+                                    alt="کفش" class="w-10 h-10 object-contain mr-3">
+                                <span>نایک ایر مکس</span>
+                            </a>
+                            <a href="product-detail.html" class="flex items-center p-2 hover:bg-gray-100 rounded-lg">
+                                <img
+                                    src="https://assets.adidas.com/images/h_840,f_auto,q_auto,fl_lossy,c_fill,g_auto/450c0818c97c4a7b8f0aae8e00f5b7b3_9366/Ultraboost_22_Shoes_Black_GZ0127_01_standard.jpg"
+                                    alt="کفش" class="w-10 h-10 object-contain mr-3">
+                                <span>آدیداس اولترا بوست</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="relative">
+                <button id="user-button" class="p-3 rounded-full hover:bg-white/10 transition relative group">
+                    <i class="fas fa-user"></i>
+                    <span
+                        class="absolute -bottom-1 left-1/2 w-0 h-0.5 bg-accent transition-all group-hover:w-3/4 group-hover:-translate-x-1/2"></span>
+                </button>
+                <div id="user-panel" class="user-panel">
+                    <div class="flex items-center mb-4">
+                        <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="کاربر"
+                             class="w-10 h-10 rounded-full mr-3">
+                        <div>
+                            <h4 class="font-bold">امیرحسین رضایی</h4>
+                            <span class="text-sm text-gray-600">سطح نقره‌ای</span>
+                        </div>
+                    </div>
+                    <hr class="my-2">
+                    <nav class="space-y-2">
+                        <a href="#" class="block py-2 px-2 hover:bg-gray-100 rounded-lg">
+                            <i class="fas fa-user-circle ml-2"></i> پروفایل من
+                        </a>
+                        <a href="#" class="block py-2 px-2 hover:bg-gray-100 rounded-lg">
+                            <i class="fas fa-shopping-bag ml-2"></i> سفارشات من
+                        </a>
+                        <a href="#" class="block py-2 px-2 hover:bg-gray-100 rounded-lg">
+                            <i class="fas fa-heart ml-2"></i> علاقه‌مندی‌ها
+                        </a>
+                        <a href="#" class="block py-2 px-2 hover:bg-gray-100 rounded-lg">
+                            <i class="fas fa-cog ml-2"></i> تنظیمات
+                        </a>
+                        <hr class="my-2">
+                        <a href="#" class="block py-2 px-2 text-red-500 hover:bg-red-50 rounded-lg">
+                            <i class="fas fa-sign-out-alt ml-2"></i> خروج
+                        </a>
+                    </nav>
+                </div>
+            </div>
+
+            <button id="cart-button" class="p-3 rounded-full hover:bg-white/10 transition relative group">
+                <i class="fas fa-shopping-cart"></i>
+                <span id="cart-count"
+                      class="absolute -top-1 -right-1 bg-primary text-white text-xs rounded-full h-6 w-6 flex items-center justify-center">3</span>
+                <span
+                    class="absolute -bottom-1 left-1/2 w-0 h-0.5 bg-accent transition-all group-hover:w-3/4 group-hover:-translate-x-1/2"></span>
+            </button>
+
+            <button id="compare-button"
+                    class="p-3 rounded-full hover:bg-white/10 transition relative group hidden lg:block">
+                <i class="fas fa-balance-scale"></i>
+                <span id="compare-count"
+                      class="absolute -top-1 -right-1 bg-accent text-secondary text-xs rounded-full h-6 w-6 flex items-center justify-center">0</span>
+                <span
+                    class="absolute -bottom-1 left-1/2 w-0 h-0.5 bg-accent transition-all group-hover:w-3/4 group-hover:-translate-x-1/2"></span>
+            </button>
+
+            <button id="mobile-menu-button" class="lg:hidden p-3 rounded-full hover:bg-white/10 transition">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </div>
+</header>
+
+
+<div id="mobile-menu" class="mobile-menu p-6">
+    <div class="flex justify-between items-center mb-8">
+        <h3 class="text-xl font-bold">
+            <span class="text-primary">KAFSH</span><span class="text-accent">AR</span>
+        </h3>
+        <button id="close-mobile-menu" class="p-2 rounded-full hover:bg-gray-100">
+            <i class="fas fa-times"></i>
+        </button>
+    </div>
+    <nav class="space-y-4">
+        <a href="index.html" class="block py-2 px-4 hover:bg-gray-100 rounded-lg">
+            <i class="fas fa-home ml-2"></i> خانه
+        </a>
+        <a href="products.html" class="block py-2 px-4 hover:bg-gray-100 rounded-lg">
+            <i class="fas fa-shoe-prints ml-2"></i> محصولات
+        </a>
+        <a href="index.html#ar-experience" class="block py-2 px-4 hover:bg-gray-100 rounded-lg">
+            <i class="fas fa-mobile-alt ml-2"></i> تجربه AR
+        </a>
+        <a href="index.html#best-sellers" class="block py-2 px-4 hover:bg-gray-100 rounded-lg">
+            <i class="fas fa-fire ml-2"></i> پرفروش‌ها
+        </a>
+        <a href="index.html#about" class="block py-2 px-4 hover:bg-gray-100 rounded-lg">
+            <i class="fas fa-info-circle ml-2"></i> درباره ما
+        </a>
+        <a href="index.html#contact" class="block py-2 px-4 hover:bg-gray-100 rounded-lg">
+            <i class="fas fa-phone ml-2"></i> تماس با ما
+        </a>
+    </nav>
+    <div class="absolute bottom-6 left-6 right-6">
+        <button class="w-full bg-primary text-white py-3 rounded-lg font-bold">
+            <i class="fas fa-user ml-2"></i> ورود / ثبت‌نام
+        </button>
+    </div>
+</div>
+
+<!-- سبد خرید -->
+<div id="cart-overlay" class="cart-overlay p-6">
+    <div class="flex justify-between items-center mb-6 border-b pb-4">
+        <h3 class="text-xl font-bold">
+            <i class="fas fa-shopping-cart ml-2"></i> سبد خرید شما
+        </h3>
+        <button id="close-cart" class="p-2 rounded-full hover:bg-gray-100">
+            <i class="fas fa-times"></i>
+        </button>
+    </div>
+
+    <div id="cart-items" class="h-[60vh] overflow-y-auto">
+        <div class="cart-item flex items-center border-b py-4">
+            <div class="w-20 h-20 bg-gray-100 rounded-lg overflow-hidden mr-4">
+                <img
+                    src="https://static.nike.com/a/images/t_PDP_1280_v1/f_auto,q_auto:eco/skwgyqrbfzhu6uyeh0gg/air-max-270-mens-shoes-KkLcGR.png"
+                    alt="کفش" class="w-full h-full object-cover">
+            </div>
+            <div class="flex-1">
+                <h4 class="font-bold">نایک ایر مکس ۲۷۰</h4>
+                <p class="text-gray-600 text-sm">سایز: 42</p>
+                <div class="flex justify-between items-center mt-2">
+                    <div class="flex items-center">
+                        <button class="w-6 h-6 bg-gray-200 rounded flex items-center justify-center">
+                            <i class="fas fa-minus text-xs"></i>
+                        </button>
+                        <span class="mx-2">1</span>
+                        <button class="w-6 h-6 bg-gray-200 rounded flex items-center justify-center">
+                            <i class="fas fa-plus text-xs"></i>
+                        </button>
+                    </div>
+                    <span class="font-bold text-primary">۴,۲۹۰,۰۰۰ تومان</span>
+                </div>
+            </div>
+            <button class="text-gray-400 hover:text-primary mr-4">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+
+        <div class="cart-item flex items-center border-b py-4">
+            <div class="w-20 h-20 bg-gray-100 rounded-lg overflow-hidden mr-4">
+                <img
+                    src="https://assets.adidas.com/images/h_840,f_auto,q_auto,fl_lossy,c_fill,g_auto/450c0818c97c4a7b8f0aae8e00f5b7b3_9366/Ultraboost_22_Shoes_Black_GZ0127_01_standard.jpg"
+                    alt="کفش" class="w-full h-full object-cover">
+            </div>
+            <div class="flex-1">
+                <h4 class="font-bold">آدیداس اولترا بوست</h4>
+                <p class="text-gray-600 text-sm">سایز: 41</p>
+                <div class="flex justify-between items-center mt-2">
+                    <div class="flex items-center">
+                        <button class="w-6 h-6 bg-gray-200 rounded flex items-center justify-center">
+                            <i class="fas fa-minus text-xs"></i>
+                        </button>
+                        <span class="mx-2">2</span>
+                        <button class="w-6 h-6 bg-gray-200 rounded flex items-center justify-center">
+                            <i class="fas fa-plus text-xs"></i>
+                        </button>
+                    </div>
+                    <span class="font-bold text-primary">۱۱,۷۸۰,۰۰۰ تومان</span>
+                </div>
+            </div>
+            <button class="text-gray-400 hover:text-primary mr-4">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    </div>
+
+    <div class="border-t pt-4">
+        <div class="flex justify-between items-center mb-4">
+            <span class="font-bold">جمع کل:</span>
+            <span id="cart-total" class="font-bold text-xl text-primary">۱۶,۰۷۰,۰۰۰ تومان</span>
+        </div>
+        <button class="w-full bg-primary hover:bg-red-600 text-white py-3 rounded-lg font-bold mb-3">
+            <i class="fas fa-credit-card ml-2"></i> پرداخت نهایی
+        </button>
+        <button class="w-full bg-gray-200 hover:bg-gray-300 text-dark py-3 rounded-lg font-bold">
+            <i class="fas fa-arrow-left ml-2"></i> ادامه خرید
+        </button>
+    </div>
+</div>
+
+
+<div class="container mx-auto px-4 py-8">
+
+    <div class="breadcrumb">
+        <a href="index.html">خانه</a>
+        <span>/</span>
+        <a href="products.html">محصولات</a>
+        <span>/</span>
+        <a href="#" class="text-primary">کفش ورزشی</a>
+    </div>
+
+    <div class="flex flex-col lg:flex-row gap-6">
+        <!-- فیلترهای سمت راست -->
+        <div class="lg:w-1/4">
+            <div class="filter-section">
+                <div class="filter-title">
+                    <span>دسته‌بندی‌ها</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="filter-options">
+                    <div class="filter-option">
+                        <input type="checkbox" id="category1" checked>
+                        <label for="category1">کفش ورزشی</label>
+                    </div>
+                    <div class="filter-option">
+                        <input type="checkbox" id="category2">
+                        <label for="category2">کفش کتانی</label>
+                    </div>
+                    <div class="filter-option">
+                        <input type="checkbox" id="category3">
+                        <label for="category3">کفش رسمی</label>
+                    </div>
+                    <div class="filter-option">
+                        <input type="checkbox" id="category4">
+                        <label for="category4">کفش پیاده‌روی</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <div class="filter-title">
+                    <span>برندها</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="filter-options">
+                    <div class="filter-option">
+                        <input type="checkbox" id="brand1" checked>
+                        <label for="brand1">نایک</label>
+                    </div>
+                    <div class="filter-option">
+                        <input type="checkbox" id="brand2" checked>
+                        <label for="brand2">آدیداس</label>
+                    </div>
+                    <div class="filter-option">
+                        <input type="checkbox" id="brand3">
+                        <label for="brand3">پوما</label>
+                    </div>
+                    <div class="filter-option">
+                        <input type="checkbox" id="brand4">
+                        <label for="brand4">نیو بالانس</label>
+                    </div>
+                    <div class="filter-option">
+                        <input type="checkbox" id="brand5">
+                        <label for="brand5">آندر آرمور</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <div class="filter-title">
+                    <span>رنگ‌ها</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="filter-options">
+                    <div class="flex flex-wrap">
+                        <div class="filter-option">
+                            <div class="color-option-circle" style="background-color: #000000;" title="مشکی"></div>
+                        </div>
+                        <div class="filter-option">
+                            <div class="color-option-circle" style="background-color: #ffffff; border: 1px solid #ddd;"
+                                 title="سفید"></div>
+                        </div>
+                        <div class="filter-option">
+                            <div class="color-option-circle" style="background-color: #FF3E4D;" title="قرمز"></div>
+                        </div>
+                        <div class="filter-option">
+                            <div class="color-option-circle" style="background-color: #3B82F6;" title="آبی"></div>
+                        </div>
+                        <div class="filter-option">
+                            <div class="color-option-circle" style="background-color: #10B981;" title="سبز"></div>
+                        </div>
+                        <div class="filter-option">
+                            <div class="color-option-circle" style="background-color: #F59E0B;" title="نارنجی"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <div class="filter-title">
+                    <span>محدوده قیمت</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="filter-options">
+                    <div class="mb-4">
+                        <div class="flex justify-between mb-2">
+                            <span>از</span>
+                            <span>تا</span>
+                        </div>
+                        <div class="flex gap-2">
+                            <input type="number" placeholder="حداقل" class="w-full p-2 border rounded">
+                            <input type="number" placeholder="حداکثر" class="w-full p-2 border rounded">
+                        </div>
+                    </div>
+                    <button class="w-full bg-primary text-white py-2 rounded-lg">
+                        اعمال فیلتر
+                    </button>
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <div class="filter-title">
+                    <span>سایز</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="filter-options">
+                    <div class="flex flex-wrap">
+                        <span class="size-option">۳۸</span>
+                        <span class="size-option">۳۹</span>
+                        <span class="size-option">۴۰</span>
+                        <span class="size-option selected">۴۱</span>
+                        <span class="size-option">۴۲</span>
+                        <span class="size-option">۴۳</span>
+                        <span class="size-option">۴۴</span>
+                        <span class="size-option">۴۵</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="lg:w-3/4">
+            <div class="bg-white rounded-lg shadow-sm p-4 mb-6">
+                <div class="flex flex-col md:flex-row justify-between items-center">
+                    <div class="mb-4 md:mb-0">
+                        <h2 class="text-xl font-bold">کفش ورزشی</h2>
+                        <p class="text-gray-600 text-sm">۲۴۸ محصول یافت شد</p>
+                    </div>
+                    <div class="flex items-center">
+                        <span class="text-gray-600 ml-2">مرتب‌سازی بر اساس:</span>
+                        <select class="border rounded-lg p-2">
+                            <option>پربازدیدترین</option>
+                            <option>پرفروش‌ترین</option>
+                            <option>جدیدترین</option>
+                            <option>ارزان‌ترین</option>
+                            <option>گران‌ترین</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="product-grid">
+
+                <div
+                    class="product-card bg-white rounded-2xl overflow-hidden shadow-lg transition-all duration-500 relative group">
+                    <div class="relative overflow-hidden">
+                        <img
+                            src="https://static.nike.com/a/images/t_PDP_1280_v1/f_auto,q_auto:eco/skwgyqrbfzhu6uyeh0gg/air-max-270-mens-shoes-KkLcGR.png"
+                            alt="کفش نایک"
+                            class="w-full h-64 object-contain transition duration-500 group-hover:scale-110">
+                        <div
+                            class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition duration-500 flex flex-col justify-end p-6">
+                            <button
+                                class="bg-primary hover:bg-red-600 text-white px-4 py-2 rounded-lg mb-3 transform translate-y-4 group-hover:translate-y-0 transition duration-300">
+                                <i class="fas fa-shopping-cart ml-2"></i> افزودن به سبد
+                            </button>
+                            <a href="product-detail.html"
+                               class="bg-accent hover:bg-yellow-500 text-secondary px-4 py-2 rounded-lg transform translate-y-4 group-hover:translate-y-0 transition duration-500 text-center">
+                                <i class="fas fa-eye ml-2"></i> مشاهده جزئیات
+                            </a>
+                            <button
+                                class="compare-btn bg-white hover:bg-gray-100 text-secondary px-4 py-2 rounded-lg mt-2 transform translate-y-4 group-hover:translate-y-0 transition duration-700">
+                                <i class="fas fa-balance-scale ml-2"></i> مقایسه
+                            </button>
+                        </div>
+                        <span
+                            class="absolute top-4 left-4 bg-primary text-white px-3 py-1 rounded-full text-xs font-bold">30% تخفیف</span>
+                    </div>
+                    <div class="p-4">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-bold">نایک ایر مکس ۲۷۰</h3>
+                            <button class="text-gray-400 hover:text-primary">
+                                <i class="far fa-heart"></i>
+                            </button>
+                        </div>
+                        <p class="text-gray-600 text-sm mb-3">مدل Limited Edition - سری شماره‌دار</p>
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <span class="text-primary font-bold">۴,۲۹۰,۰۰۰ تومان</span>
+                                <span class="text-gray-400 text-sm line-through mr-2">۵,۵۵۰,۰۰۰ تومان</span>
+                            </div>
+                            <div class="flex text-yellow-400 text-xs">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star-half-alt"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+                <div
+                    class="product-card bg-white rounded-2xl overflow-hidden shadow-lg transition-all duration-500 relative group">
+                    <div class="relative overflow-hidden">
+                        <img
+                            src="https://static.nike.com/a/images/t_PDP_1280_v1/f_auto,q_auto:eco/skwgyqrbfzhu6uyeh0gg/air-max-270-mens-shoes-KkLcGR.png"
+                            alt="کفش آدیداس"
+                            class="w-full h-64 object-contain transition duration-500 group-hover:scale-110">
+                        <div
+                            class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition duration-500 flex flex-col justify-end p-6">
+                            <button
+                                class="bg-primary hover:bg-red-600 text-white px-4 py-2 rounded-lg mb-3 transform translate-y-4 group-hover:translate-y-0 transition duration-300">
+                                <i class="fas fa-shopping-cart ml-2"></i> افزودن به سبد
+                            </button>
+                            <a href="product-detail.html"
+                               class="bg-accent hover:bg-yellow-500 text-secondary px-4 py-2 rounded-lg transform translate-y-4 group-hover:translate-y-0 transition duration-500 text-center">
+                                <i class="fas fa-eye ml-2"></i> مشاهده جزئیات
+                            </a>
+                            <button
+                                class="compare-btn bg-white hover:bg-gray-100 text-secondary px-4 py-2 rounded-lg mt-2 transform translate-y-4 group-hover:translate-y-0 transition duration-700">
+                                <i class="fas fa-balance-scale ml-2"></i> مقایسه
+                            </button>
+                        </div>
+                        <span
+                            class="absolute top-4 left-4 bg-green-500 text-white px-3 py-1 rounded-full text-xs font-bold">جدید</span>
+                    </div>
+                    <div class="p-4">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-bold">آدیداس اولترا بوست</h3>
+                            <button class="text-gray-400 hover:text-primary">
+                                <i class="far fa-heart"></i>
+                            </button>
+                        </div>
+                        <p class="text-gray-600 text-sm mb-3">مدل ۲۰۲۴ - طراحی ویژه</p>
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <span class="text-primary font-bold">۵,۸۹۰,۰۰۰ تومان</span>
+                            </div>
+                            <div class="flex text-yellow-400 text-xs">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+                <div
+                    class="product-card bg-white rounded-2xl overflow-hidden shadow-lg transition-all duration-500 relative group">
+                    <div class="relative overflow-hidden">
+                        <img
+                            src="https://images.puma.com/image/upload/f_auto,q_auto,b_rgb:fafafa,w_2000,h_2000/global/376540/01/sv01/fnd/PNA/fmt/png/RS-X-Tricky-Unisex-Sneakers"
+                            alt="کفش پوما"
+                            class="w-full h-64 object-contain transition duration-500 group-hover:scale-110">
+                        <div
+                            class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition duration-500 flex flex-col justify-end p-6">
+                            <button
+                                class="bg-primary hover:bg-red-600 text-white px-4 py-2 rounded-lg mb-3 transform translate-y-4 group-hover:translate-y-0 transition duration-300">
+                                <i class="fas fa-shopping-cart ml-2"></i> افزودن به سبد
+                            </button>
+                            <a href="product-detail.html"
+                               class="bg-accent hover:bg-yellow-500 text-secondary px-4 py-2 rounded-lg transform translate-y-4 group-hover:translate-y-0 transition duration-500 text-center">
+                                <i class="fas fa-eye ml-2"></i> مشاهده جزئیات
+                            </a>
+                            <button
+                                class="compare-btn bg-white hover:bg-gray-100 text-secondary px-4 py-2 rounded-lg mt-2 transform translate-y-4 group-hover:translate-y-0 transition duration-700">
+                                <i class="fas fa-balance-scale ml-2"></i> مقایسه
+                            </button>
+                        </div>
+                        <span
+                            class="absolute top-4 left-4 bg-blue-500 text-white px-3 py-1 rounded-full text-xs font-bold">پرفروش</span>
+                    </div>
+                    <div class="p-4">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-bold">پوما RS-X تربیون</h3>
+                            <button class="text-gray-400 hover:text-primary">
+                                <i class="far fa-heart"></i>
+                            </button>
+                        </div>
+                        <p class="text-gray-600 text-sm mb-3">طراحی Retro - محدود به ۲۰۰ جفت</p>
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <span class="text-primary font-bold">۳,۴۹۰,۰۰۰ تومان</span>
+                            </div>
+                            <div class="flex text-yellow-400 text-xs">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="far fa-star"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+                <div
+                    class="product-card bg-white rounded-2xl overflow-hidden shadow-lg transition-all duration-500 relative group">
+                    <div class="relative overflow-hidden">
+                        <img
+                            src="https://static.nike.com/a/images/t_PDP_1280_v1/f_auto,q_auto:eco/skwgyqrbfzhu6uyeh0gg/air-max-270-mens-shoes-KkLcGR.png"
+                            alt="کفش آندر آرمور"
+                            class="w-full h-64 object-contain transition duration-500 group-hover:scale-110">
+                        <div
+                            class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition duration-500 flex flex-col justify-end p-6">
+                            <button
+                                class="bg-primary hover:bg-red-600 text-white px-4 py-2 rounded-lg mb-3 transform translate-y-4 group-hover:translate-y-0 transition duration-300">
+                                <i class="fas fa-shopping-cart ml-2"></i> افزودن به سبد
+                            </button>
+                            <a href="product-detail.html"
+                               class="bg-accent hover:bg-yellow-500 text-secondary px-4 py-2 rounded-lg transform translate-y-4 group-hover:translate-y-0 transition duration-500 text-center">
+                                <i class="fas fa-eye ml-2"></i> مشاهده جزئیات
+                            </a>
+                            <button
+                                class="compare-btn bg-white hover:bg-gray-100 text-secondary px-4 py-2 rounded-lg mt-2 transform translate-y-4 group-hover:translate-y-0 transition duration-700">
+                                <i class="fas fa-balance-scale ml-2"></i> مقایسه
+                            </button>
+                        </div>
+                        <span
+                            class="absolute top-4 left-4 bg-purple-500 text-white px-3 py-1 rounded-full text-xs font-bold">ویژه</span>
+                    </div>
+                    <div class="p-4">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-bold">آندر آرمور HOVR</h3>
+                            <button class="text-gray-400 hover:text-primary">
+                                <i class="far fa-heart"></i>
+                            </button>
+                        </div>
+                        <p class="text-gray-600 text-sm mb-3">نسخه ویژه بازیگران هالیوود</p>
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <span class="text-primary font-bold">۶,۲۹۰,۰۰۰ تومان</span>
+                            </div>
+                            <div class="flex text-yellow-400 text-xs">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star-half-alt"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+                <div
+                    class="product-card bg-white rounded-2xl overflow-hidden shadow-lg transition-all duration-500 relative group">
+                    <div class="relative overflow-hidden">
+                        <img
+                            src="https://static.nike.com/a/images/t_PDP_1280_v1/f_auto,q_auto:eco/skwgyqrbfzhu6uyeh0gg/air-max-270-mens-shoes-KkLcGR.png"
+                            alt="کفش نایک جردن"
+                            class="w-full h-64 object-contain transition duration-500 group-hover:scale-110">
+                        <div
+                            class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition duration-500 flex flex-col justify-end p-6">
+                            <button
+                                class="bg-primary hover:bg-red-600 text-white px-4 py-2 rounded-lg mb-3 transform translate-y-4 group-hover:translate-y-0 transition duration-300">
+                                <i class="fas fa-shopping-cart ml-2"></i> افزودن به سبد
+                            </button>
+                            <a href="product-detail.html"
+                               class="bg-accent hover:bg-yellow-500 text-secondary px-4 py-2 rounded-lg transform translate-y-4 group-hover:translate-y-0 transition duration-500 text-center">
+                                <i class="fas fa-eye ml-2"></i> مشاهده جزئیات
+                            </a>
+                            <button
+                                class="compare-btn bg-white hover:bg-gray-100 text-secondary px-4 py-2 rounded-lg mt-2 transform translate-y-4 group-hover:translate-y-0 transition duration-700">
+                                <i class="fas fa-balance-scale ml-2"></i> مقایسه
+                            </button>
+                        </div>
+                        <span
+                            class="absolute top-4 left-4 bg-red-500 text-white px-3 py-1 rounded-full text-xs font-bold">تخفیف ویژه</span>
+                    </div>
+                    <div class="p-4">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-bold">نایک جردن ۱ مید</h3>
+                            <button class="text-gray-400 hover:text-primary">
+                                <i class="far fa-heart"></i>
+                            </button>
+                        </div>
+                        <p class="text-gray-600 text-sm mb-3">مدل کلاسیک - طراحی ویژه</p>
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <span class="text-primary font-bold">۵,۹۹۰,۰۰۰ تومان</span>
+                                <span class="text-gray-400 text-sm line-through mr-2">۷,۵۵۰,۰۰۰ تومان</span>
+                            </div>
+                            <div class="flex text-yellow-400 text-xs">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="far fa-star"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+                <div
+                    class="product-card bg-white rounded-2xl overflow-hidden shadow-lg transition-all duration-500 relative group">
+                    <div class="relative overflow-hidden">
+                        <img
+                            src="https://static.nike.com/a/images/t_PDP_1280_v1/f_auto,q_auto:eco/skwgyqrbfzhu6uyeh0gg/air-max-270-mens-shoes-KkLcGR.png"
+                            alt="کفش آدیداس استن اسمیت"
+                            class="w-full h-64 object-contain transition duration-500 group-hover:scale-110">
+                        <div
+                            class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition duration-500 flex flex-col justify-end p-6">
+                            <button
+                                class="bg-primary hover:bg-red-600 text-white px-4 py-2 rounded-lg mb-3 transform translate-y-4 group-hover:translate-y-0 transition duration-300">
+                                <i class="fas fa-shopping-cart ml-2"></i> افزودن به سبد
+                            </button>
+                            <a href="product-detail.html"
+                               class="bg-accent hover:bg-yellow-500 text-secondary px-4 py-2 rounded-lg transform translate-y-4 group-hover:translate-y-0 transition duration-500 text-center">
+                                <i class="fas fa-eye ml-2"></i> مشاهده جزئیات
+                            </a>
+                            <button
+                                class="compare-btn bg-white hover:bg-gray-100 text-secondary px-4 py-2 rounded-lg mt-2 transform translate-y-4 group-hover:translate-y-0 transition duration-700">
+                                <i class="fas fa-balance-scale ml-2"></i> مقایسه
+                            </button>
+                        </div>
+                        <span
+                            class="absolute top-4 left-4 bg-green-500 text-white px-3 py-1 rounded-full text-xs font-bold">محصول سبز</span>
+                    </div>
+                    <div class="p-4">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-bold">آدیداس استن اسمیت</h3>
+                            <button class="text-gray-400 hover:text-primary">
+                                <i class="far fa-heart"></i>
+                            </button>
+                        </div>
+                        <p class="text-gray-600 text-sm mb-3">مدل کلاسیک - رنگ سبز</p>
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <span class="text-primary font-bold">۳,۲۹۰,۰۰۰ تومان</span>
+                            </div>
+                            <div class="flex text-yellow-400 text-xs">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+                <div
+                    class="product-card bg-white rounded-2xl overflow-hidden shadow-lg transition-all duration-500 relative group">
+                    <div class="relative overflow-hidden">
+                        <img
+                            src="https://static.nike.com/a/images/t_PDP_1280_v1/f_auto,q_auto:eco/skwgyqrbfzhu6uyeh0gg/air-max-270-mens-shoes-KkLcGR.png"
+                            alt="کفش پوما سوئد"
+                            class="w-full h-64 object-contain transition duration-500 group-hover:scale-110">
+                        <div
+                            class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition duration-500 flex flex-col justify-end p-6">
+                            <button
+                                class="bg-primary hover:bg-red-600 text-white px-4 py-2 rounded-lg mb-3 transform translate-y-4 group-hover:translate-y-0 transition duration-300">
+                                <i class="fas fa-shopping-cart ml-2"></i> افزودن به سبد
+                            </button>
+                            <a href="product-detail.html"
+                               class="bg-accent hover:bg-yellow-500 text-secondary px-4 py-2 rounded-lg transform translate-y-4 group-hover:translate-y-0 transition duration-500 text-center">
+                                <i class="fas fa-eye ml-2"></i> مشاهده جزئیات
+                            </a>
+                            <button
+                                class="compare-btn bg-white hover:bg-gray-100 text-secondary px-4 py-2 rounded-lg mt-2 transform translate-y-4 group-hover:translate-y-0 transition duration-700">
+                                <i class="fas fa-balance-scale ml-2"></i> مقایسه
+                            </button>
+                        </div>
+                        <span
+                            class="absolute top-4 left-4 bg-blue-500 text-white px-3 py-1 rounded-full text-xs font-bold">پرطرفدار</span>
+                    </div>
+                    <div class="p-4">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-bold">پوما سوئد کلاسیک</h3>
+                            <button class="text-gray-400 hover:text-primary">
+                                <i class="far fa-heart"></i>
+                            </button>
+                        </div>
+                        <p class="text-gray-600 text-sm mb-3">طراحی کلاسیک - چرم اصل</p>
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <span class="text-primary font-bold">۲,۹۹۰,۰۰۰ تومان</span>
+                            </div>
+                            <div class="flex text-yellow-400 text-xs">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star-half-alt"></i>
+                                <i class="far fa-star"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+                <div
+                    class="product-card bg-white rounded-2xl overflow-hidden shadow-lg transition-all duration-500 relative group">
+                    <div class="relative overflow-hidden">
+                        <img
+                            src="https://static.nike.com/a/images/t_PDP_1280_v1/f_auto,q_auto:eco/skwgyqrbfzhu6uyeh0gg/air-max-270-mens-shoes-KkLcGR.png"
+                            alt="کفش نایک ایر فورس"
+                            class="w-full h-64 object-contain transition duration-500 group-hover:scale-110">
+                        <div
+                            class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition duration-500 flex flex-col justify-end p-6">
+                            <button
+                                class="bg-primary hover:bg-red-600 text-white px-4 py-2 rounded-lg mb-3 transform translate-y-4 group-hover:translate-y-0 transition duration-300">
+                                <i class="fas fa-shopping-cart ml-2"></i> افزودن به سبد
+                            </button>
+                            <a href="product-detail.html"
+                               class="bg-accent hover:bg-yellow-500 text-secondary px-4 py-2 rounded-lg transform translate-y-4 group-hover:translate-y-0 transition duration-500 text-center">
+                                <i class="fas fa-eye ml-2"></i> مشاهده جزئیات
+                            </a>
+                            <button
+                                class="compare-btn bg-white hover:bg-gray-100 text-secondary px-4 py-2 rounded-lg mt-2 transform translate-y-4 group-hover:translate-y-0 transition duration-700">
+                                <i class="fas fa-balance-scale ml-2"></i> مقایسه
+                            </button>
+                        </div>
+                        <span
+                            class="absolute top-4 left-4 bg-purple-500 text-white px-3 py-1 rounded-full text-xs font-bold">لیمیتد</span>
+                    </div>
+                    <div class="p-4">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-bold">نایک ایر فورس ۱</h3>
+                            <button class="text-gray-400 hover:text-primary">
+                                <i class="far fa-heart"></i>
+                            </button>
+                        </div>
+                        <p class="text-gray-600 text-sm mb-3">مدل ۲۰۲۳ - طراحی ویژه</p>
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <span class="text-primary font-bold">۶,۵۹۰,۰۰۰ تومان</span>
+                            </div>
+                            <div class="flex text-yellow-400 text-xs">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star-half-alt"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div
+                    class="product-card bg-white rounded-2xl overflow-hidden shadow-lg transition-all duration-500 relative group">
+                    <div class="relative overflow-hidden">
+                        <img
+                            src="https://static.nike.com/a/images/t_PDP_1280_v1/f_auto,q_auto:eco/skwgyqrbfzhu6uyeh0gg/air-max-270-mens-shoes-KkLcGR.png"
+                            alt="کفش نایک ایر فورس"
+                            class="w-full h-64 object-contain transition duration-500 group-hover:scale-110">
+                        <div
+                            class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition duration-500 flex flex-col justify-end p-6">
+                            <button
+                                class="bg-primary hover:bg-red-600 text-white px-4 py-2 rounded-lg mb-3 transform translate-y-4 group-hover:translate-y-0 transition duration-300">
+                                <i class="fas fa-shopping-cart ml-2"></i> افزودن به سبد
+                            </button>
+                            <a href="product-detail.html"
+                               class="bg-accent hover:bg-yellow-500 text-secondary px-4 py-2 rounded-lg transform translate-y-4 group-hover:translate-y-0 transition duration-500 text-center">
+                                <i class="fas fa-eye ml-2"></i> مشاهده جزئیات
+                            </a>
+                            <button
+                                class="compare-btn bg-white hover:bg-gray-100 text-secondary px-4 py-2 rounded-lg mt-2 transform translate-y-4 group-hover:translate-y-0 transition duration-700">
+                                <i class="fas fa-balance-scale ml-2"></i> مقایسه
+                            </button>
+                        </div>
+                        <span
+                            class="absolute top-4 left-4 bg-purple-500 text-white px-3 py-1 rounded-full text-xs font-bold">لیمیتد</span>
+                    </div>
+                    <div class="p-4">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-bold">نایک ایر فورس ۱</h3>
+                            <button class="text-gray-400 hover:text-primary">
+                                <i class="far fa-heart"></i>
+                            </button>
+                        </div>
+                        <p class="text-gray-600 text-sm mb-3">مدل ۲۰۲۳ - طراحی ویژه</p>
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <span class="text-primary font-bold">۶,۵۹۰,۰۰۰ تومان</span>
+                            </div>
+                            <div class="flex text-yellow-400 text-xs">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star-half-alt"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="pagination">
+                <a href="#">&laquo;</a>
+                <a href="#" class="active">1</a>
+                <a href="#">2</a>
+                <a href="#">3</a>
+                <a href="#">4</a>
+                <a href="#">5</a>
+                <a href="#">&raquo;</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<footer class="bg-secondary text-white pt-16 pb-8">
+    <div class="container mx-auto px-4">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
+            <div>
+                <h3 class="text-2xl font-bold mb-6">
+                    <span class="text-primary">KAFSH</span><span class="text-neon">AR</span>
+                </h3>
+                <p class="text-gray-400 mb-6">فروشگاه تخصصی کفش‌های لیمیتد و منحصر به فرد با قابلیت تجربه واقعیت افزوده
+                    قبل از خرید</p>
+                <div class="flex space-x-4 space-x-reverse">
+                    <a href="#"
+                       class="w-10 h-10 bg-white/10 hover:bg-primary rounded-full flex items-center justify-center transition">
+                        <i class="fab fa-instagram"></i>
+                    </a>
+                    <a href="#"
+                       class="w-10 h-10 bg-white/10 hover:bg-primary rounded-full flex items-center justify-center transition">
+                        <i class="fab fa-telegram"></i>
+                    </a>
+                    <a href="#"
+                       class="w-10 h-10 bg-white/10 hover:bg-primary rounded-full flex items-center justify-center transition">
+                        <i class="fab fa-twitter"></i>
+                    </a>
+                    <a href="#"
+                       class="w-10 h-10 bg-white/10 hover:bg-primary rounded-full flex items-center justify-center transition">
+                        <i class="fab fa-whatsapp"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div>
+                <h4 class="font-bold text-lg mb-6">لینک‌های مفید</h4>
+                <ul class="space-y-3">
+                    <li><a href="index.html" class="text-gray-400 hover:text-accent transition">صفحه اصلی</a></li>
+                    <li><a href="products.html" class="text-gray-400 hover:text-accent transition">محصولات</a></li>
+                    <li><a href="index.html#best-sellers"
+                           class="text-gray-400 hover:text-accent transition">تخفیف‌ها</a></li>
+                    <li><a href="#" class="text-gray-400 hover:text-accent transition">مقالات</a></li>
+                    <li><a href="index.html#about" class="text-gray-400 hover:text-accent transition">درباره ما</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h4 class="font-bold text-lg mb-6">خدمات مشتریان</h4>
+                <ul class="space-y-3">
+                    <li><a href="#" class="text-gray-400 hover:text-accent transition">حساب کاربری</a></li>
+                    <li><a href="#" class="text-gray-400 hover:text-accent transition">پیگیری سفارش</a></li>
+                    <li><a href="#" class="text-gray-400 hover:text-accent transition">شرایط بازگرداندن</a></li>
+                    <li><a href="#" class="text-gray-400 hover:text-accent transition">راهنمای اندازه</a></li>
+                    <li><a href="#" class="text-gray-400 hover:text-accent transition">سوالات متداول</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h4 class="font-bold text-lg mb-6">تماس با ما</h4>
+                <ul class="space-y-3 text-gray-400">
+                    <li class="flex items-start">
+                        <i class="fas fa-map-marker-alt mt-1 ml-2 text-primary"></i>
+                        <span>تهران، خیابان ولیعصر، پلاک ۱۲۳۴</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-phone mt-1 ml-2 text-primary"></i>
+                        <span>۰۲۱-۱۲۳۴۵۶۷۸</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-envelope mt-1 ml-2 text-primary"></i>
+                        <span>info@kafshar.com</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-clock mt-1 ml-2 text-primary"></i>
+                        <span>شنبه تا پنجشنبه: ۹ صبح تا ۹ شب</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center">
+            <div class="flex gap-2">
+                <p class="text-primary mb-4 md:mb-0">طراحی و توسعه </p>
+                <p class="text-neon mb-4 md:mb-0"> امیر حسین ناظم</p>
+            </div>
+            <div class="flex space-x-6 space-x-reverse">
+                <a href="#" class="text-gray-400 hover:text-white transition">حریم خصوصی</a>
+                <a href="#" class="text-gray-400 hover:text-white transition">شرایط و ضوابط</a>
+                <a href="#" class="text-gray-400 hover:text-white transition">سوالات متداول</a>
+            </div>
+        </div>
+    </div>
+</footer>
+
+
+<button id="back-to-top"
+        class="fixed bottom-6 left-6 bg-primary text-white w-14 h-14 rounded-full flex items-center justify-center shadow-xl hover:bg-red-600 transition transform hover:scale-110 z-50 opacity-0 invisible">
+    <i class="fas fa-arrow-up text-xl"></i>
+</button>
+
+
+<div id="product-detail-overlay" class="fixed inset-0 bg-white z-50 overflow-y-auto hidden">
+    <div class="container mx-auto px-4 py-8">
+
+        <div class="flex justify-end mb-6">
+            <button id="close-product-detail" class="text-gray-500 hover:text-primary text-2xl">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+
+            <div class="product-gallery">
+                <div class="product-gallery-main">
+                    <img
+                        src="https://static.nike.com/a/images/t_PDP_1280_v1/f_auto,q_auto:eco/skwgyqrbfzhu6uyeh0gg/air-max-270-mens-shoes-KkLcGR.png"
+                        alt="نایک ایر مکس ۲۷۰"
+                        class="w-full h-full object-contain">
+                </div>
+                <div class="product-gallery-thumbs">
+                    <div class="product-thumb active">
+                        <img
+                            src="https://static.nike.com/a/images/t_PDP_1280_v1/f_auto,q_auto:eco/skwgyqrbfzhu6uyeh0gg/air-max-270-mens-shoes-KkLcGR.png"
+                            alt="نایک ایر مکس ۲۷۰">
+                    </div>
+                    <div class="product-thumb">
+                        <img
+                            src="https://static.nike.com/a/images/t_PDP_1280_v1/f_auto,q_auto:eco/skwgyqrbfzhu6uyeh0gg/air-max-270-mens-shoes-KkLcGR.png"
+                            alt="نایک ایر مکس ۲۷۰ - زاویه دیگر">
+                    </div>
+                    <div class="product-thumb">
+                        <img
+                            src="https://static.nike.com/a/images/t_PDP_1280_v1/f_auto,q_auto:eco/skwgyqrbfzhu6uyeh0gg/air-max-270-mens-shoes-KkLcGR.png"
+                            alt="نایک ایر مکس ۲۷۰ - جزئیات">
+                    </div>
+                    <div class="product-thumb">
+                        <img
+                            src="https://static.nike.com/a/images/t_PDP_1280_v1/f_auto,q_auto:eco/skwgyqrbfzhu6uyeh0gg/air-max-270-mens-shoes-KkLcGR.png"
+                            alt="نایک ایر مکس ۲۷۰ - بسته‌بندی">
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="product-info">
+                <div class="product-details">
+                    <div class="flex justify-between items-start mb-4">
+                        <h1 class="text-2xl font-bold">نایک ایر مکس ۲۷۰</h1>
+                        <button class="text-gray-400 hover:text-primary text-2xl">
+                            <i class="far fa-heart"></i>
+                        </button>
+                    </div>
+
+                    <div class="flex items-center mb-4">
+                        <div class="flex text-yellow-400 text-sm mr-2">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star-half-alt"></i>
+                        </div>
+                        <span class="text-gray-600 text-sm">(۴۲ نظر)</span>
+                    </div>
+
+                    <div class="mb-6">
+                        <span class="text-primary font-bold text-2xl">۴,۲۹۰,۰۰۰ تومان</span>
+                        <span class="text-gray-400 text-lg line-through mr-2">۵,۵۵۰,۰۰۰ تومان</span>
+                        <span class="bg-primary/10 text-primary text-sm px-2 py-1 rounded">۲۲٪ تخفیف</span>
+                    </div>
+
+                    <p class="text-gray-700 mb-6">
+                        کفش نایک ایر مکس ۲۷۰ با طراحی مدرن و کفی حجیم، ترکیبی از سبکی و راحتی را ارائه می‌دهد. این مدل
+                        با کفی Air Max که بالشتک‌های هوا در آن تعبیه شده، ضربه‌گیری عالی دارد و برای استفاده روزمره
+                        بسیار مناسب است.
+                    </p>
+
+                    <div class="mb-6">
+                        <h3 class="font-bold mb-3">رنگ‌بندی:</h3>
+                        <div class="flex flex-wrap">
+                            <div class="color-option-circle selected" style="background-color: #000000;"
+                                 title="مشکی"></div>
+                            <div class="color-option-circle" style="background-color: #ffffff; border: 1px solid #ddd;"
+                                 title="سفید"></div>
+                            <div class="color-option-circle" style="background-color: #FF3E4D;" title="قرمز"></div>
+                            <div class="color-option-circle" style="background-color: #3B82F6;" title="آبی"></div>
+                        </div>
+                    </div>
+
+                    <div class="mb-6">
+                        <h3 class="font-bold mb-3">سایز:</h3>
+                        <div class="flex flex-wrap">
+                            <span class="size-option">۳۸</span>
+                            <span class="size-option">۳۹</span>
+                            <span class="size-option">۴۰</span>
+                            <span class="size-option selected">۴۱</span>
+                            <span class="size-option">۴۲</span>
+                            <span class="size-option">۴۳</span>
+                            <span class="size-option">۴۴</span>
+                            <span class="size-option">۴۵</span>
+                        </div>
+                        <a href="#" class="text-primary text-sm mt-2 inline-block">راهنمای اندازه‌گیری سایز</a>
+                    </div>
+
+                    <div class="mb-6">
+                        <h3 class="font-bold mb-3">تعداد:</h3>
+                        <div class="quantity-selector">
+                            <button class="quantity-btn">-</button>
+                            <input type="number" value="1" min="1" class="quantity-input">
+                            <button class="quantity-btn">+</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                        <button
+                            class="bg-primary hover:bg-red-600 text-white py-3 rounded-lg font-bold flex items-center justify-center">
+                            <i class="fas fa-shopping-cart ml-2"></i> افزودن به سبد خرید
+                        </button>
+                        <button
+                            class="bg-accent hover:bg-yellow-500 text-secondary py-3 rounded-lg font-bold flex items-center justify-center">
+                            <i class="fas fa-bolt ml-2"></i> خرید سریع
+                        </button>
+                    </div>
+
+                    <div class="flex items-center justify-center">
+                        <button
+                            class="bg-neon hover:bg-cyan-500 text-secondary px-6 py-3 rounded-lg font-bold flex items-center">
+                            <i class="fas fa-mobile-alt ml-2"></i> امتحان با AR
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="mt-12">
+            <div class="border-b border-gray-200">
+                <div class="flex space-x-8 space-x-reverse">
+                    <button class="tab-button active" data-tab="description">توضیحات محصول</button>
+                    <button class="tab-button" data-tab="specs">مشخصات فنی</button>
+                    <button class="tab-button" data-tab="comments">نظرات کاربران</button>
+                    <button class="tab-button" data-tab="questions">پرسش و پاسخ</button>
+                </div>
+            </div>
+
+            <div class="py-6">
+
+                <div id="description" class="tab-content active">
+                    <h3 class="font-bold text-lg mb-4">توضیحات کامل محصول</h3>
+                    <p class="text-gray-700 mb-4">
+                        کفش نایک ایر مکس ۲۷۰ با طراحی الهام گرفته از مدل‌های کلاسیک ایر مکس، ترکیبی از سبکی و راحتی را
+                        ارائه می‌دهد. این مدل با کفی Air Max که بالشتک‌های هوا در آن تعبیه شده، ضربه‌گیری عالی دارد و
+                        برای استفاده روزمره بسیار مناسب است.
+                    </p>
+                    <p class="text-gray-700 mb-4">
+                        رویه این کفش از مواد سبک و تنفس‌پذیر ساخته شده که باعث می‌شود پا در طول روز خنک بماند. کفی داخلی
+                        نرم و انعطاف‌پذیر، راحتی بی‌نظیری را برای پا فراهم می‌کند.
+                    </p>
+                    <ul class="list-disc pr-5 space-y-2 text-gray-700">
+                        <li>رویه مشبک برای تهویه هوای بهتر</li>
+                        <li>کفی Air Max برای ضربه‌گیری و برگشت انرژی</li>
+                        <li>زبان کفش با پد نرم برای راحتی بیشتر</li>
+                        <li>کف بیرونی با آج‌های عمیق برای چسبندگی بهتر</li>
+                        <li>مناسب برای پیاده‌روی و استفاده روزمره</li>
+                    </ul>
+                </div>
+
+
+                <div id="specs" class="tab-content">
+                    <h3 class="font-bold text-lg mb-4">مشخصات فنی</h3>
+                    <table class="specs-table">
+                        <tr>
+                            <td>برند</td>
+                            <td>نایک (Nike)</td>
+                        </tr>
+                        <tr>
+                            <td>مدل</td>
+                            <td>Air Max 270</td>
+                        </tr>
+                        <tr>
+                            <td>جنسیت</td>
+                            <td>مردانه</td>
+                        </tr>
+                        <tr>
+                            <td>نوع کفش</td>
+                            <td>ورزشی - اسپرت</td>
+                        </tr>
+                        <tr>
+                            <td>جنس رویه</td>
+                            <td>مش و چرم مصنوعی</td>
+                        </tr>
+                        <tr>
+                            <td>جنس کفی</td>
+                            <td>فوم EVA با تکنولوژی Air Max</td>
+                        </tr>
+                        <tr>
+                            <td>جنس کف</td>
+                            <td>لاستیک با آج‌های عمیق</td>
+                        </tr>
+                        <tr>
+                            <td>سایزبندی</td>
+                            <td>۳۸ تا ۴۵</td>
+                        </tr>
+                        <tr>
+                            <td>وزن</td>
+                            <td>حدود ۳۲۰ گرم (برای سایز ۴۲)</td>
+                        </tr>
+                        <tr>
+                            <td>کشور سازنده</td>
+                            <td>ویتنام</td>
+                        </tr>
+                        <tr>
+                            <td>گارانتی</td>
+                            <td>۶ ماه ضمانت اصالت و سلامت فیزیکی</td>
+                        </tr>
+                    </table>
+                </div>
+
+
+                <div id="comments" class="tab-content">
+                    <h3 class="font-bold text-lg mb-4">نظرات کاربران</h3>
+                    <div class="bg-gray-50 p-6 rounded-lg mb-6">
+                        <div class="flex items-center mb-4">
+                            <div class="flex text-yellow-400 text-sm mr-4">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                            </div>
+                            <span class="font-bold">۴.۶ از ۵ (۴۲ نظر)</span>
+                        </div>
+
+                        <div class="space-y-6">
+
+                            <div class="border-b border-gray-200 pb-6">
+                                <div class="flex items-center mb-3">
+                                    <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="کاربر"
+                                         class="w-10 h-10 rounded-full mr-3">
+                                    <div>
+                                        <h4 class="font-bold">امیرحسین رضایی</h4>
+                                        <div class="flex text-yellow-400 text-xs mt-1">
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star-half-alt"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                                <p class="text-gray-700 mb-2">
+                                    کفش بسیار سبک و راحتیه. کیفیت ساخت عالی داره و واقعا ارزش خریدش رو داره. من برای
+                                    پیاده‌روی روزانه استفاده می‌کنم و کاملا راضی هستم.
+                                </p>
+                                <div class="flex items-center text-sm text-gray-500">
+                                    <i class="far fa-clock ml-1"></i>
+                                    <span>۲ هفته پیش</span>
+                                </div>
+                            </div>
+
+
+                            <div class="border-b border-gray-200 pb-6">
+                                <div class="flex items-center mb-3">
+                                    <img src="https://randomuser.me/api/portraits/women/44.jpg" alt="کاربر"
+                                         class="w-10 h-10 rounded-full mr-3">
+                                    <div>
+                                        <h4 class="font-bold">نازنین کریمی</h4>
+                                        <div class="flex text-yellow-400 text-xs mt-1">
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                                <p class="text-gray-700 mb-2">
+                                    خرید از این سایت رو به همه توصیه می‌کنم. کفش دقیقا همون چیزی بود که تو عکس دیده
+                                    بودم. بسته‌بندی خیلی شیک و اختصاصی بود. ارسال هم خیلی سریع انجام شد.
+                                </p>
+                                <div class="flex items-center text-sm text-gray-500">
+                                    <i class="far fa-clock ml-1"></i>
+                                    <span>۱ ماه پیش</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button class="w-full bg-gray-200 hover:bg-gray-300 text-dark py-3 rounded-lg font-bold mt-6">
+                            مشاهده همه نظرات
+                        </button>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-sm">
+                        <h4 class="font-bold mb-4">ثبت نظر جدید</h4>
+                        <div class="mb-4">
+                            <label class="block text-gray-700 mb-2">امتیاز شما</label>
+                            <div class="flex text-gray-400 text-2xl">
+                                <i class="fas fa-star hover:text-yellow-400 cursor-pointer"></i>
+                                <i class="fas fa-star hover:text-yellow-400 cursor-pointer"></i>
+                                <i class="fas fa-star hover:text-yellow-400 cursor-pointer"></i>
+                                <i class="fas fa-star hover:text-yellow-400 cursor-pointer"></i>
+                                <i class="fas fa-star hover:text-yellow-400 cursor-pointer"></i>
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-gray-700 mb-2">عنوان نظر</label>
+                            <input type="text"
+                                   class="w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-gray-700 mb-2">متن نظر</label>
+                            <textarea
+                                class="w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                                rows="4"></textarea>
+                        </div>
+                        <button class="bg-primary hover:bg-red-600 text-white py-3 px-6 rounded-lg font-bold">
+                            ثبت نظر
+                        </button>
+                    </div>
+                </div>
+
+
+                <div id="questions" class="tab-content">
+                    <h3 class="font-bold text-lg mb-4">پرسش و پاسخ</h3>
+                    <div class="space-y-4 mb-6">
+
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <div class="flex items-start mb-2">
+                                <div class="bg-primary/10 text-primary p-2 rounded-full mr-3">
+                                    <i class="fas fa-question"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold">آیا این کفش برای دویدن مناسب است؟</h4>
+                                    <p class="text-gray-600 text-sm">امیر محمدی - ۲ هفته پیش</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start bg-white p-3 rounded-lg mt-2">
+                                <div class="bg-green-500/10 text-green-500 p-2 rounded-full mr-3">
+                                    <i class="fas fa-check"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-green-500">پاسخ ادمین</h4>
+                                    <p class="text-gray-700">
+                                        این مدل بیشتر برای پیاده‌روی و استفاده روزمره طراحی شده است. برای دویدن حرفه‌ای
+                                        توصیه می‌کنیم از مدل‌های مخصوص دویدن نایک مانند Pegasus استفاده کنید.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <div class="flex items-start mb-2">
+                                <div class="bg-primary/10 text-primary p-2 rounded-full mr-3">
+                                    <i class="fas fa-question"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold">آیا امکان بازگرداندن کالا وجود دارد؟</h4>
+                                    <p class="text-gray-600 text-sm">فاطمه زاهدی - ۱ ماه پیش</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start bg-white p-3 rounded-lg mt-2">
+                                <div class="bg-green-500/10 text-green-500 p-2 rounded-full mr-3">
+                                    <i class="fas fa-check"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-green-500">پاسخ ادمین</h4>
+                                    <p class="text-gray-700">
+                                        بله، شما ۷ روز فرصت دارید تا در صورت عدم رضایت، کالا را بازگردانید. کالا باید در
+                                        شرایط اولیه و بدون استفاده باشد. هزینه ارسال برگشتی به عهده مشتری است.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-sm">
+                        <h4 class="font-bold mb-4">ثبت پرسش جدید</h4>
+                        <div class="mb-4">
+                            <label class="block text-gray-700 mb-2">پرسش شما</label>
+                            <textarea
+                                class="w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                                rows="4" placeholder="پرسش خود را درباره این محصول بنویسید..."></textarea>
+                        </div>
+                        <button class="bg-primary hover:bg-red-600 text-white py-3 px-6 rounded-lg font-bold">
+                            ثبت پرسش
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="mt-16">
+            <h2 class="text-2xl font-bold mb-6">محصولات مشابه</h2>
+            <div class="product-grid">
+
+                <div
+                    class="product-card bg-white rounded-2xl overflow-hidden shadow-lg transition-all duration-500 relative group">
+                    <div class="relative overflow-hidden">
+                        <img
+                            src="https://static.nike.com/a/images/t_PDP_1280_v1/f_auto,q_auto:eco/5c0d2285-2d7e-4c1b-9f3f-5c2a6c7e5b1a/air-jordan-1-mid-se-mens-shoes-4hJzNn.png"
+                            alt="کفش نایک جردن"
+                            class="w-full h-64 object-contain transition duration-500 group-hover:scale-110">
+                        <div
+                            class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition duration-500 flex flex-col justify-end p-6">
+                            <button
+                                class="bg-primary hover:bg-red-600 text-white px-4 py-2 rounded-lg mb-3 transform translate-y-4 group-hover:translate-y-0 transition duration-300">
+                                <i class="fas fa-shopping-cart ml-2"></i> افزودن به سبد
+                            </button>
+                            <button
+                                class="bg-accent hover:bg-yellow-500 text-secondary px-4 py-2 rounded-lg transform translate-y-4 group-hover:translate-y-0 transition duration-500">
+                                <i class="fas fa-eye ml-2"></i> مشاهده جزئیات
+                            </button>
+                        </div>
+                    </div>
+                    <div class="p-4">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-bold">نایک جردن ۱ مید</h3>
+                            <button class="text-gray-400 hover:text-primary">
+                                <i class="far fa-heart"></i>
+                            </button>
+                        </div>
+                        <p class="text-gray-600 text-sm mb-3">مدل کلاسیک - طراحی ویژه</p>
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <span class="text-primary font-bold">۵,۹۹۰,۰۰۰ تومان</span>
+                            </div>
+                            <div class="flex text-yellow-400 text-xs">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="far fa-star"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+                <div
+                    class="product-card bg-white rounded-2xl overflow-hidden shadow-lg transition-all duration-500 relative group">
+                    <div class="relative overflow-hidden">
+                        <img
+                            src="https://static.nike.com/a/images/t_PDP_1280_v1/f_auto,q_auto:eco/5c0d2285-2d7e-4c1b-9f3f-5c2a6c7e5b1a/air-jordan-1-mid-se-mens-shoes-4hJzNn.png"
+                            alt="کفش نایک ایر فورس"
+                            class="w-full h-64 object-contain transition duration-500 group-hover:scale-110">
+                        <div
+                            class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition duration-500 flex flex-col justify-end p-6">
+                            <button
+                                class="bg-primary hover:bg-red-600 text-white px-4 py-2 rounded-lg mb-3 transform translate-y-4 group-hover:translate-y-0 transition duration-300">
+                                <i class="fas fa-shopping-cart ml-2"></i> افزودن به سبد
+                            </button>
+                            <button
+                                class="bg-accent hover:bg-yellow-500 text-secondary px-4 py-2 rounded-lg transform translate-y-4 group-hover:translate-y-0 transition duration-500">
+                                <i class="fas fa-eye ml-2"></i> مشاهده جزئیات
+                            </button>
+                        </div>
+                    </div>
+                    <div class="p-4">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-bold">نایک ایر فورس ۱</h3>
+                            <button class="text-gray-400 hover:text-primary">
+                                <i class="far fa-heart"></i>
+                            </button>
+                        </div>
+                        <p class="text-gray-600 text-sm mb-3">مدل ۲۰۲۳ - طراحی ویژه</p>
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <span class="text-primary font-bold">۶,۵۹۰,۰۰۰ تومان</span>
+                            </div>
+                            <div class="flex text-yellow-400 text-xs">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star-half-alt"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+
+    const cartButton = document.getElementById('cart-button');
+    const closeCart = document.getElementById('close-cart');
+    const cartOverlay = document.getElementById('cart-overlay');
+
+    cartButton.addEventListener('click', () => {
+        cartOverlay.classList.add('active');
+    });
+
+    closeCart.addEventListener('click', () => {
+        cartOverlay.classList.remove('active');
+    });
+
+    const mobileMenuButton = document.getElementById('mobile-menu-button');
+    const closeMobileMenu = document.getElementById('close-mobile-menu');
+    const mobileMenu = document.getElementById('mobile-menu');
+
+    mobileMenuButton.addEventListener('click', () => {
+        mobileMenu.classList.add('active');
+    });
+
+    closeMobileMenu.addEventListener('click', () => {
+        mobileMenu.classList.remove('active');
+    });
+
+    const searchButton = document.getElementById('search-button');
+    const searchDropdown = document.getElementById('search-dropdown');
+
+    searchButton.addEventListener('click', () => {
+        searchDropdown.classList.toggle('active');
+    });
+
+    const userButton = document.getElementById('user-button');
+    const userPanel = document.getElementById('user-panel');
+
+    userButton.addEventListener('click', () => {
+        userPanel.classList.toggle('active');
+    });
+
+
+    document.querySelectorAll('.product-thumb').forEach(thumb => {
+        thumb.addEventListener('click', function () {
+            // حذف کلاس active از همه thumbnailها
+            document.querySelectorAll('.product-thumb').forEach(t => {
+                t.classList.remove('active');
+            });
+
+
+            this.classList.add('active');
+
+
+            const mainImage = this.querySelector('img').src;
+            document.querySelector('.product-gallery-main img').src = mainImage;
+        });
+    });
+
+
+    document.querySelectorAll('.tab-button').forEach(button => {
+        button.addEventListener('click', function () {
+
+            document.querySelectorAll('.tab-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+
+            this.classList.add('active');
+
+
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+
+
+            const tabId = this.getAttribute('data-tab');
+            document.getElementById(tabId).classList.add('active');
+        });
+    });
+
+
+    document.querySelectorAll('.size-option').forEach(option => {
+        option.addEventListener('click', function () {
+
+            document.querySelectorAll('.size-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+
+
+            this.classList.add('selected');
+        });
+    });
+
+    document.querySelectorAll('.color-option-circle').forEach(option => {
+        option.addEventListener('click', function () {
+
+            document.querySelectorAll('.color-option-circle').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+
+
+            this.classList.add('selected');
+        });
+    });
+
+
+    document.querySelectorAll('.quantity-btn').forEach(button => {
+        button.addEventListener('click', function () {
+            const input = this.parentElement.querySelector('.quantity-input');
+            let value = parseInt(input.value);
+
+            if (this.textContent === '+' && value < 10) {
+                input.value = value + 1;
+            } else if (this.textContent === '-' && value > 1) {
+                input.value = value - 1;
+            }
+        });
+    });
+
+
+    document.querySelectorAll('[href="product-detail.html"], .product-card .bg-accent').forEach(button => {
+        button.addEventListener('click', function (e) {
+            e.preventDefault();
+            document.getElementById('product-detail-overlay').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        });
+    });
+
+
+    document.getElementById('close-product-detail').addEventListener('click', function () {
+        document.getElementById('product-detail-overlay').classList.add('hidden');
+        document.body.style.overflow = 'auto';
+    });
+
+
+    window.addEventListener('scroll', () => {
+        const scrollBtn = document.getElementById('back-to-top');
+        if (window.scrollY > 300) {
+            scrollBtn.classList.remove('opacity-0', 'invisible');
+            scrollBtn.classList.add('opacity-100', 'visible');
+        } else {
+            scrollBtn.classList.remove('opacity-100', 'visible');
+            scrollBtn.classList.add('opacity-0', 'invisible');
+        }
+
+        const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+        const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const scrolled = (winScroll / height) * 100;
+        document.getElementById("progressBar").style.width = scrolled + "%";
+    });
+
+    document.getElementById('back-to-top').addEventListener('click', () => {
+        window.scrollTo({top: 0, behavior: 'smooth'});
+    });
+
+
+    document.querySelectorAll('.filter-title').forEach(title => {
+        title.addEventListener('click', function () {
+            const options = this.nextElementSibling;
+            const icon = this.querySelector('i');
+
+            options.classList.toggle('hidden');
+            icon.classList.toggle('rotate-180');
+        });
+    });
+
+
+    document.querySelectorAll('.compare-btn').forEach(button => {
+        button.addEventListener('click', (e) => {
+            e.stopPropagation();
+            let currentCount = parseInt(document.getElementById('compare-count').textContent);
+            if (currentCount < 4) {
+                document.getElementById('compare-count').textContent = currentCount + 1;
+                document.getElementById('compare-count').classList.remove('hidden');
+
+                const notification = document.createElement('div');
+                notification.className = 'fixed bottom-4 left-4 bg-green-500 text-white px-4 py-2 rounded-lg shadow-lg z-50 animate-bounce-slow';
+                notification.textContent = 'محصول به لیست مقایسه اضافه شد';
+                document.body.appendChild(notification);
+
+                setTimeout(() => {
+                    notification.remove();
+                }, 3000);
+            } else {
+                alert('حداکثر ۴ محصول قابل مقایسه هستند');
+            }
+        });
+    });
+
+
+    document.querySelectorAll('.product-card .bg-primary').forEach(button => {
+        button.addEventListener('click', function (e) {
+            e.stopPropagation();
+            let currentCount = parseInt(document.getElementById('cart-count').textContent);
+            document.getElementById('cart-count').textContent = currentCount + 1;
+            document.getElementById('cart-count').classList.remove('hidden');
+
+            const notification = document.createElement('div');
+            notification.className = 'fixed bottom-4 left-4 bg-primary text-white px-4 py-2 rounded-lg shadow-lg z-50 animate-bounce-slow';
+            notification.textContent = 'محصول به سبد خرید اضافه شد';
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        });
+    });
+</script>
+</body>
+</html>
